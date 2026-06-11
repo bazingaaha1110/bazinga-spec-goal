@@ -1,0 +1,74 @@
+# GOAL.md 模板
+
+使用下面 XML block body 生成 `GOAL.md`。文件中只保存 XML 内容，不要额外写 `/goal` 命令行，除非用户明确要求可粘贴命令 transcript。
+
+```xml
+<goal>
+[交付物。具体、可衡量、面向结果，而不是过程描述。]
+</goal>
+
+<context>
+[执行 agent 第一轮必须读取的文件、目录、系统、测试入口；如果未知，给出 rg/rg --files 等发现命令。]
+</context>
+
+<constraints>
+[架构约束、非目标、风险边界、禁止的捷径和反模式。]
+</constraints>
+
+<scorecard>
+[进度评分方式：主指标或检查表、通过阈值、回归检查、评分命令或检查路径、停止条件。]
+</scorecard>
+
+<done_when>
+[用户已确认的完成条件。每项都必须对应命令、文件产物或可观察行为。]
+</done_when>
+
+<feedback_loop>
+[快速迭代检查：命令/步骤、预期耗时、运行节奏、代表性说明，以及最终或升级检查。]
+</feedback_loop>
+
+<workflow>
+[阶段化执行顺序：探索、确认计划、实现、快速验证、修正、最终验证。标出可并行读取和验证门。]
+</workflow>
+
+<working_memory>
+[长任务需要维护的状态文件，例如 PLAN.md、ATTEMPTS.md、NOTES.md，以及更新时机。短任务可说明不需要。]
+</working_memory>
+
+<verification_loop>
+[最终验证命令、手动检查、失败时如何回退到更小检查。]
+</verification_loop>
+
+<execution_rules>
+[稳定执行规则：先读上下文、保护用户改动、优先 rg、使用 patch 工具、先跑 focused tests 再跑 broad tests、不扩大范围、不掩盖失败。]
+</execution_rules>
+
+<output_contract>
+[最终必须存在的文件/产物、最终回复格式、完成信号、未验证项披露要求。]
+</output_contract>
+```
+
+## 编译规则
+
+- `SPEC.md` 的目标映射到 `<goal>`。
+- 相关文件、模块、发现命令映射到 `<context>`。
+- 非目标、约束、风险和反模式映射到 `<constraints>`。
+- scorecard 原样压实到 `<scorecard>`。
+- 验收条件映射到 `<done_when>`。
+- 快速检查和最终检查映射到 `<feedback_loop>` 与 `<verification_loop>`。
+- 执行阶段映射到 `<workflow>`。
+- 可观测状态和长期记录映射到 `<working_memory>`。
+
+## 默认执行规则
+
+可放入 `<execution_rules>`：
+
+- 开始前检查 git status，理解并保护无关用户改动。
+- 先读 `SPEC.md`、`GOAL.md` 中列出的上下文，再实现。
+- 搜索优先使用 `rg`。
+- 手工编辑优先使用运行时 patch 工具。
+- 每次关键改动后运行快速反馈检查。
+- 失败时记录证据，不要反复尝试同一方案。
+- 先跑聚焦验证，再跑完整验证。
+- 不扩大范围，不新增依赖，除非 GOAL 明确允许。
+- 最终回复必须说明验证证据和未覆盖风险。

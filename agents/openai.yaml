@@ -1,0 +1,4 @@
+interface:
+  display_name: "Spec Goal"
+  short_description: "把粗需求锻造成 SPEC，再经 Grill 生成可执行 GOAL"
+  default_prompt: "把粗需求访谈成 SPEC，经 Grill 后生成可执行 GOAL。"
