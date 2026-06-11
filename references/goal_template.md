@@ -32,7 +32,7 @@
 </workflow>
 
 <working_memory>
-[长任务需要维护的状态文件，例如 PLAN.md、ATTEMPTS.md、NOTES.md，以及更新时机。短任务可说明不需要。]
+[长任务需要维护的状态文件，例如 PLAN.md、ATTEMPTS.md、NOTES.md；写明每个文件的用途、必须字段和更新时机。短任务可说明不需要及原因。参考 references/observability_state.md。]
 </working_memory>
 
 <verification_loop>
@@ -44,7 +44,7 @@
 </execution_rules>
 
 <output_contract>
-[最终必须存在的文件/产物、最终回复格式、完成信号、未验证项披露要求。]
+[最终必须存在的文件/产物、最终回复格式、完成信号、验证证据、未验证项披露要求；若维护状态文件，说明最终状态文件位置和状态。]
 </output_contract>
 ```
 
@@ -58,6 +58,7 @@
 - 快速检查和最终检查映射到 `<feedback_loop>` 与 `<verification_loop>`。
 - 执行阶段映射到 `<workflow>`。
 - 可观测状态和长期记录映射到 `<working_memory>`。
+- `SPEC.md` 的工作记忆与可观测性映射到 `<working_memory>` 和 `<output_contract>`；字段要求和更新时机参考 `references/observability_state.md`。
 
 ## 默认执行规则
 
@@ -71,4 +72,15 @@
 - 失败时记录证据，不要反复尝试同一方案。
 - 先跑聚焦验证，再跑完整验证。
 - 不扩大范围，不新增依赖，除非 GOAL 明确允许。
+- 按 `<working_memory>` 的要求维护状态文件；验证失败和阶段切换必须更新状态。
 - 最终回复必须说明验证证据和未覆盖风险。
+
+## Lint 规则
+
+写入 `GOAL.md` 后运行：
+
+```bash
+python3 scripts/spec_goal_lint.py --goal GOAL.md
+```
+
+修正所有 ERROR；若保留 WARN，最终回复必须说明它为什么不阻塞执行。

@@ -31,6 +31,7 @@ Spec Goal 将模糊开发想法锻造成可执行 `/goal` 合约。默认流程�
 - **SPEC**：把已明确的信息写入或更新 `SPEC.md`。
 - **Grill**：用户已有 `SPEC.md`，或要求审查、拷打、压实、挑战需求。
 - **GOAL**：`SPEC.md` 已通过 Grill，且用户明确确认后，生成 `GOAL.md` 或 `/goal` prompt。
+- **Lint**：对已有 `SPEC.md` / `GOAL.md` 做结构化检查，发现缺失章节、弱验收、占位符和不可观察状态说明。
 
 不要为了显得完整而拉长流程。能通过仓库探索确认的事实不要问用户；必须由用户决定的产品意图、范围取舍和验收阈值才提问。
 
@@ -73,6 +74,14 @@ Spec Goal 将模糊开发想法锻造成可执行 `/goal` 合约。默认流程�
 - “请回复 `确认` 才会进入 Grill / GOAL；未确认前不会实现。”
 - 当前采用了哪些推荐默认值。
 - 哪些项仍然是风险或待确认。
+
+如果已经写入文件，停止前运行一次 lint：
+
+```bash
+python3 scripts/spec_goal_lint.py --spec SPEC.md
+```
+
+lint 的 `ERROR` 必须修正后才能请求确认；`WARN` 可以保留，但必须在确认请求中说明为什么暂不阻塞。
 
 ## Grill
 
@@ -118,6 +127,16 @@ Grill 判定为“通过”后也必须停止并请求用户二次确认。只�
 - 工作记忆文件，例如 `PLAN.md`、`ATTEMPTS.md`、`NOTES.md`，或说明为什么不需要
 - 输出契约和最终回复格式
 
+生成 `GOAL.md` 时必须读取 `references/observability_state.md`，并把适合该任务的状态文件、字段和更新时机写入 `<working_memory>` 与 `<output_contract>`。这只是给执行 agent 的可观测性合约，不代表 `spec-goal` 自己开始实现。
+
+写入文件后运行 lint：
+
+```bash
+python3 scripts/spec_goal_lint.py --goal GOAL.md
+```
+
+lint 的 `ERROR` 必须修正后才能交付；`WARN` 可以交付，但最终回复必须列为残余风险。
+
 生成 `GOAL.md` 后不要在普通对话中直接开始实现。必须按以下规则处理：
 
 - 如果当前 Codex 环境支持 `/goal` 目标模式或 goal 工具，使用 `/goal` 目标模式启动执行。
@@ -142,5 +161,6 @@ Grill 判定为“通过”后也必须停止并请求用户二次确认。只�
 - `GOAL.md`
 - 可粘贴到 `/goal` 的 prompt body
 - 必要的 `PLAN.md`、`ATTEMPTS.md`、`NOTES.md` scaffold
+- `scripts/spec_goal_lint.py` 检查结果
 
 最终回复保持简洁，说明生成了什么、Grill 判定、还剩哪些风险或待确认项，并明确下一步需要用户回复“确认”还是进入 `/goal`。
