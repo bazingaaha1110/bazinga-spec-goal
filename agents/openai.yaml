@@ -1,4 +1,4 @@
 interface:
   display_name: "Spec Goal"
-  short_description: "把粗需求锻造成可 lint、可观测的 SPEC/GOAL"
-  default_prompt: "把粗需求访谈成 SPEC，经 Grill 和 lint 后生成可观测、可执行的 GOAL。"
+  short_description: "先调研脑暴，再把粗需求锻造成可观测 SPEC/GOAL"
+  default_prompt: "先按需调研脑暴，再把粗需求访谈成 SPEC，经 Grill 和 lint 后生成可观测、可执行的 GOAL。"
