@@ -1,6 +1,6 @@
 # GOAL.md 模板
 
-使用下面 XML block body 生成 `GOAL.md`。文件中只保存 XML 内容，不要额外写 `/goal` 命令行，除非用户明确要求可粘贴命令 transcript。
+使用下面 XML block body 生成 `.goal-specs/<feature>/GOAL.md`。文件中只保存 XML 内容，不要额外写 `/goal` 命令行，除非用户明确要求可粘贴命令 transcript。
 
 ```xml
 <goal>
@@ -32,7 +32,7 @@
 </workflow>
 
 <working_memory>
-[长任务需要维护的状态文件，例如 PLAN.md、ATTEMPTS.md、NOTES.md；写明每个文件的用途、必须字段和更新时机。短任务可说明不需要及原因。参考 references/observability_state.md。]
+[长任务需要维护的状态文件，例如 `.goal-specs/<feature>/PLAN.md`、`.goal-specs/<feature>/ATTEMPTS.md`、`.goal-specs/<feature>/NOTES.md`；写明每个文件的用途、必须字段和更新时机。短任务可说明不需要及原因。参考 references/observability_state.md。]
 </working_memory>
 
 <verification_loop>
@@ -65,7 +65,7 @@
 可放入 `<execution_rules>`：
 
 - 开始前检查 git status，理解并保护无关用户改动。
-- 先读 `SPEC.md`、`GOAL.md` 中列出的上下文，再实现。
+- 先读 `.goal-specs/<feature>/SPEC.md`、`.goal-specs/<feature>/GOAL.md` 中列出的上下文，再实现。
 - 搜索优先使用 `rg`。
 - 手工编辑优先使用运行时 patch 工具。
 - 每次关键改动后运行快速反馈检查。
@@ -80,7 +80,7 @@
 写入 `GOAL.md` 后运行：
 
 ```bash
-python3 scripts/spec_goal_lint.py --goal GOAL.md
+python3 scripts/spec_goal_lint.py --goal .goal-specs/<feature>/GOAL.md
 ```
 
 修正所有 ERROR；若保留 WARN，最终回复必须说明它为什么不阻塞执行。

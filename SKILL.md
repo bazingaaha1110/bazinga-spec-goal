@@ -13,6 +13,26 @@ Interview 前先做 Context Scan；需求空间多解时，先用 Research / Bra
 
 先读仓库事实，再问会改变目标、范围、验收、风险或执行方式的问题。**不得跳过确认或直接实现。**
 
+## 工作目录约定
+
+所有由 `spec-goal` 生成或维护的文件默认必须收敛到目标仓库的 `.goal-specs/<feature>/` 目录下，除非用户显式指定其它路径。
+
+默认产物路径：
+
+```text
+.goal-specs/<feature>/
+  SPEC.md
+  GRILL.md
+  GOAL.md
+  PLAN.md
+  ATTEMPTS.md
+  NOTES.md
+```
+
+- `<feature>` 使用 3-6 个词的 kebab-case 名称，可从用户目标推导；若已有当前专题目录，优先复用。
+- 不得把 `SPEC.md`、`GRILL.md`、`GOAL.md`、`PLAN.md`、`ATTEMPTS.md` 或 `NOTES.md` 写到仓库根目录。
+- 最终回复和 GOAL Handoff 必须使用带 `.goal-specs/<feature>/` 前缀的路径。
+
 ## 不可跳过
 
 1. Interview 至少覆盖 5 个关键决策维度；除非用户已明确回答，不得少问。
@@ -20,7 +40,7 @@ Interview 前先做 Context Scan；需求空间多解时，先用 Research / Bra
 3. 默认值不能替代用户确认。
 4. 没有明确“确认”“确认执行”“开始 goal”“进入 /goal”等回复，不得生成最终 GOAL 或实现。
 5. 确认前只允许读上下文、提问、写 SPEC 草稿、Grill、写 GOAL 草稿；不得改目标业务代码或运行实现型长任务。
-6. 确认后用 `/goal` 执行；若当前环境不能启动 `/goal`，输出可粘贴的 `/goal` prompt 并停止。
+6. 确认后进入目标执行流程：优先启动 `/goal`；若当前环境不能启动 `/goal`，先探测并使用等价的目标执行能力；若仍不可用，则明确说明降级原因，并在当前对话中按 `GOAL.md` 直接执行。
 7. 用户新增会改变产品形态、权限、自动化程度、验收阈值或风险边界的要求时，回到 Interview / SPEC 修订。
 
 ## 模式选择
@@ -73,7 +93,7 @@ Research / Brainstorm 只允许读上下文和参考资料，不实现、不写 
 如果已经写入文件，停止前运行一次 lint：
 
 ```bash
-python3 scripts/spec_goal_lint.py --spec SPEC.md
+python3 scripts/spec_goal_lint.py --spec .goal-specs/<feature>/SPEC.md
 ```
 
 修正所有 `ERROR` 后才能请求确认；保留 `WARN` 时必须说明为什么暂不阻塞。
@@ -101,7 +121,7 @@ Grill 必须区分两类未决事项：
 
 ## GOAL
 
-只有 Grill 判定“通过”且用户明确确认后，才生成 `GOAL.md`。读取 `references/goal_template.md`。
+只有 Grill 判定“通过”且用户明确确认后，才生成 `.goal-specs/<feature>/GOAL.md`。读取 `references/goal_template.md`。
 
 写入 `GOAL.md` 前必须拒绝弱 SPEC：`done_when` 不可验证、`scorecard` 缺阈值/回归/停止条件、`feedback_loop` 缺快速/最终检查、没有 scope/non-goals，或缺少执行 agent 起步上下文。
 
@@ -116,21 +136,22 @@ Grill 必须区分两类未决事项：
 - 工作记忆文件，例如 `PLAN.md`、`ATTEMPTS.md`、`NOTES.md`，或说明为什么不需要
 - 输出契约和最终回复格式
 
-生成 `GOAL.md` 时读取 `references/observability_state.md`，把适合该任务的状态文件、字段和更新时机写入 `<working_memory>` 与 `<output_contract>`。这只是执行合约，不代表 `spec-goal` 自己开始实现。
+生成 `.goal-specs/<feature>/GOAL.md` 时读取 `references/observability_state.md`，把适合该任务的状态文件、字段和更新时机写入 `<working_memory>` 与 `<output_contract>`。这只是执行合约，不代表 `spec-goal` 自己开始实现。
 
 写入文件后运行 lint：
 
 ```bash
-python3 scripts/spec_goal_lint.py --goal GOAL.md
+python3 scripts/spec_goal_lint.py --goal .goal-specs/<feature>/GOAL.md
 ```
 
 修正所有 `ERROR` 后才能交付；保留 `WARN` 时必须列为残余风险。
 
-生成后不要在普通对话中直接实现：
+生成后按目标执行流程处理：
 
-- 如果当前 Codex 环境支持 `/goal` 目标模式或 goal 工具，使用 `/goal` 目标模式启动执行。
-- 如果当前环境不能直接启动 `/goal`，输出可粘贴到 `/goal` 的 prompt body，并明确提示用户在 `/goal` 中执行。
 - 如果用户没有明确确认执行，只交付 `GOAL.md` / `/goal` prompt 草稿并停止。
+- 如果用户回复“执行”“开始执行”“确认执行”等执行意图，必须进入 Goal Handoff。
+- Goal Handoff 优先启动 `/goal` 目标模式或 goal 工具；若当前环境不能直接启动 `/goal`，先探测并使用等价的目标执行能力；若仍不可用，则明确说明降级原因，并在当前对话中按 `GOAL.md` 直接执行。
+- 不得跳过 Goal Handoff 探测而直接手动实现。
 
 ## 安全边界
 
@@ -143,6 +164,6 @@ python3 scripts/spec_goal_lint.py --goal GOAL.md
 
 ## 输出约定
 
-根据请求输出：`SPEC.md`、Grill 审查报告、`GOAL.md`、可粘贴到 `/goal` 的 prompt body、必要的 `PLAN.md` / `ATTEMPTS.md` / `NOTES.md` scaffold、`scripts/spec_goal_lint.py` 检查结果。
+根据请求输出：`.goal-specs/<feature>/SPEC.md`、Grill 审查报告、`.goal-specs/<feature>/GOAL.md`、可粘贴到 `/goal` 的 prompt body、必要的 `.goal-specs/<feature>/PLAN.md` / `.goal-specs/<feature>/ATTEMPTS.md` / `.goal-specs/<feature>/NOTES.md` scaffold、`scripts/spec_goal_lint.py` 检查结果。
 
 最终回复保持简洁，说明生成了什么、Grill 判定、还剩哪些风险或待确认项，并明确下一步需要用户回复“确认”还是进入 `/goal`。

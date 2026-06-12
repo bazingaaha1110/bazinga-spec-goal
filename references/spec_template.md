@@ -1,6 +1,6 @@
 # SPEC.md 模板
 
-用于把粗需求沉淀为可审查、可验证、可编译成 `GOAL.md` 的规格说明。
+用于把粗需求沉淀为可审查、可验证、可编译成 `.goal-specs/<feature>/GOAL.md` 的规格说明。默认写入 `.goal-specs/<feature>/SPEC.md`。
 
 ```md
 # SPEC
@@ -64,9 +64,9 @@
 
 ## 工作记忆与可观测性
 
-- 是否需要 `PLAN.md`：[需要/不需要及原因]
-- 是否需要 `ATTEMPTS.md`：[需要/不需要及原因]
-- 是否需要 `NOTES.md`：[需要/不需要及原因]
+- 是否需要 `.goal-specs/<feature>/PLAN.md`：[需要/不需要及原因]
+- 是否需要 `.goal-specs/<feature>/ATTEMPTS.md`：[需要/不需要及原因]
+- 是否需要 `.goal-specs/<feature>/NOTES.md`：[需要/不需要及原因]
 - 状态文件字段：[若需要，列出每个状态文件必须包含的字段；参考 `references/observability_state.md`]
 - 更新时机：[阶段切换、验证失败、用户变更需求、最终验证前等]
 - 用户如何观察进度：[状态文件、报告、截图、日志等]
@@ -84,4 +84,4 @@
 - 每个 `done_when` 都必须能被命令、文件产物或可观察行为证明。
 - 不确定项可以保留，但 Grill 阶段必须决定它是否阻塞生成 `GOAL.md`。
 - 工作记忆与可观测性必须说明是否需要状态文件；需要时写明字段和更新时机，不需要时说明原因。
-- 写入 `SPEC.md` 后运行 `python3 scripts/spec_goal_lint.py --spec SPEC.md`；修正 ERROR，解释 WARN。
+- 写入 `.goal-specs/<feature>/SPEC.md` 后运行 `python3 scripts/spec_goal_lint.py --spec .goal-specs/<feature>/SPEC.md`；修正 ERROR，解释 WARN。

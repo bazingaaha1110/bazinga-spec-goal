@@ -5,10 +5,10 @@
 ## 选择规则
 
 - 短任务：如果预计一次会话即可完成，可以在 `working_memory` 中写明“不需要额外状态文件”，但仍要说明最终验证证据如何汇报。
-- 中长任务：至少要求 `PLAN.md` 和 `ATTEMPTS.md`。
-- 高不确定、跨模块或长时间无人值守任务：要求 `PLAN.md`、`ATTEMPTS.md`、`NOTES.md`，必要时再要求报告、截图、日志或机器可读状态文件。
+- 中长任务：至少要求 `.goal-specs/<feature>/PLAN.md` 和 `.goal-specs/<feature>/ATTEMPTS.md`。
+- 高不确定、跨模块或长时间无人值守任务：要求 `.goal-specs/<feature>/PLAN.md`、`.goal-specs/<feature>/ATTEMPTS.md`、`.goal-specs/<feature>/NOTES.md`，必要时再要求报告、截图、日志或机器可读状态文件。
 
-## `PLAN.md`
+## `.goal-specs/<feature>/PLAN.md`
 
 用途：让用户和后续 agent 看到当前阶段、剩余工作和验证门。
 
@@ -28,7 +28,7 @@
 - 发现阻塞或调整计划时
 - 最终验证前
 
-## `ATTEMPTS.md`
+## `.goal-specs/<feature>/ATTEMPTS.md`
 
 用途：避免执行 agent 反复尝试同一失败方案，并保留失败证据。
 
@@ -47,7 +47,7 @@
 - 每次验证失败后
 - 采用新方案前
 
-## `NOTES.md`
+## `.goal-specs/<feature>/NOTES.md`
 
 用途：记录不适合放入代码注释或最终回复的上下文。
 
