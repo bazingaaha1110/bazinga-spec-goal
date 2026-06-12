@@ -5,7 +5,7 @@ description: "将粗需求整理为可验证的 SPEC.md，并在 Grill 审查后
 
 # Spec Goal
 
-将模糊开发想法锻造成可执行 `/goal` 合约：
+将模糊开发想法锻造成可执行 `/goal` 合约： 
 
 `Interview -> SPEC -> 用户确认 -> Grill -> 用户确认 -> GOAL -> Codex /goal`
 
