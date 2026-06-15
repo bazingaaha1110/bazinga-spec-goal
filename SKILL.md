@@ -1,6 +1,6 @@
 ---
 name: spec-goal
-description: "将粗需求整理为可验证的 SPEC.md，并在 Grill 审查后生成可执行、可观测的 GOAL.md（或可粘贴的 /goal prompt）。适用于需求澄清、SPEC/GOAL 编写、验收标准与 feedback loop 设计、/goal 前置规划。"
+description: "将粗需求整理为可验证的 SPEC.md，并在 Grill 审查后生成可执行、可观测的 GOAL.md（或可粘贴的 /goal prompt）。适用于需求意图澄清、SPEC/GOAL 编写、验收标准与 feedback loop 设计、/goal 前置规划。"
 ---
 
 # Spec Goal
