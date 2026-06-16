@@ -1,4 +1,4 @@
 interface:
   display_name: "Spec Goal"
-  short_description: "先调研脑暴，再把粗需求锻造成可观测 SPEC/GOAL"
-  default_prompt: "先按需调研脑暴，再把粗需求访谈成 SPEC，经 Grill 和 lint 后生成可观测、可执行的 GOAL。"
+  short_description: "用 main agent 守住确认门，按需用 sub agents 调研/Grill/验证 SPEC/GOAL"
+  default_prompt: "先按需调研脑暴；由 main agent 负责确认门、SPEC/Grill/GOAL 和 handoff，必要时启用只读 sub agents 做 context-scan、research-brainstorm、grill-critic、goal-verifier。"

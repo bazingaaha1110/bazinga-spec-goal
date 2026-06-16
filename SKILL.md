@@ -1,6 +1,6 @@
 ---
 name: spec-goal
-description: "将粗需求整理为可验证的 SPEC.md，并在 Grill 审查后生成可执行、可观测的 GOAL.md（或可粘贴的 /goal prompt）。适用于需求意图澄清、SPEC/GOAL 编写、验收标准与 feedback loop 设计、/goal 前置规划。"
+description: "将粗需求澄清为可验证 SPEC，并经 Grill 审查生成可观测、可执行的 GOAL 或 /goal prompt；适用于 /goal 明确意图、前置规划、验收标准与反馈循环设计。"
 ---
 
 # Spec Goal
@@ -74,6 +74,39 @@ Interview 前先做 Context Scan；需求空间多解时，先用 Research / Bra
 - **Lint**：对已有 `SPEC.md` / `GOAL.md` 做结构化检查，发现缺失章节、弱验收、占位符和不可观察状态说明。
 
 用最小可用模式；能从仓库读到的事实不要问用户，只有产品意图、范围取舍和验收阈值才让用户决策。
+
+## Main Agent / Sub Agents 协作
+
+`spec-goal` 可以使用 main agent / sub agents 提升调研、审查和验证质量，但不得削弱确认门。默认由 main agent 单独完成；只有当任务存在可并行、只读、可验收的子问题时，才启用 sub agents。
+
+### Main agent 职责
+
+- 作为唯一流程 owner，负责模式选择、用户提问、确认门、文件写入、lint 修正、Grill 判定、GOAL Handoff。
+- 整合 sub agent 结果并自行裁决；不得把 sub agent 输出原样当作已确认事实。
+- 所有会改变产品意图、范围、验收阈值、权限边界、自动化程度或风险接受程度的问题，都必须由 main agent 向用户提问。
+- 当 sub agent 发现新的高影响分歧时，main agent 必须回到 Interview / SPEC 修订，而不是继续生成 GOAL。
+
+### Sub agents 允许的工作
+
+- **context-scan**：只读扫描 README、配置、测试入口、现有 `.goal-specs/`、相关源码或历史 SPEC/GOAL。
+- **research-brainstorm**：只读发散方案空间，列出设计维度、候选方案、推荐项、取舍和必须问用户的决策。
+- **grill-critic**：只读挑战 `SPEC.md` 的多义解释、弱验收、范围膨胀、风险边界和可观测性缺口。
+- **goal-verifier**：只读检查 `GOAL.md` 是否可执行、可观测、可验证，是否保留了确认门和降级策略。
+
+### Sub agents 禁止的工作
+
+- 不得直接问用户、决定用户意图、放行 Grill、生成最终 `GOAL.md` 或启动 Goal Handoff。
+- 不得修改目标业务代码、运行实现型长任务、安装依赖、执行迁移或发起破坏性操作。
+- 不得绕过 `SPEC.md` / `GRILL.md` / `GOAL.md` 的写入目录约定和 lint。
+- 不得把“推荐默认值”写成“用户已确认”。
+
+### 使用与记录规则
+
+- 启用 sub agents 前，main agent 必须给每个 sub agent 一个有边界的只读任务、输入路径、预期输出和停止条件。
+- sub agent 输出必须被归类为：仓库事实、候选方案、需用户决策、非阻塞执行决策、残余风险。
+- 若启用了 sub agents，`SPEC.md` 的“调研脑暴摘要（如触发）”或“Agent 协作计划”必须记录使用了哪些 lanes、各自产出和哪些问题仍由 main agent 裁决。
+- 若 `GOAL.md` 允许执行阶段继续使用 sub agents，必须在 `<workflow>` 或 `<agent_orchestration>` 中写清 owner、并行 lanes、禁止事项、状态文件更新时机和回收/整合方式。
+- 即使使用 sub agents，最终回复仍必须由 main agent 负责，并遵守“选择题输出契约”。
 
 ## Interview
 
