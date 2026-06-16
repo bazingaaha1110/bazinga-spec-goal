@@ -54,6 +54,7 @@ GOAL_TAG_RULES = {
     "done_when": ["命令", "文件", "可观察", "通过", "达到", "产物"],
     "feedback_loop": ["快速", "耗时", "节奏", "最终"],
     "workflow": ["探索", "实现", "验证", "修正", "阶段"],
+    "agent_orchestration": ["main agent", "owner", "sub agent", "lane", "只读", "不得", "禁止", "确认门", "回收"],
     "working_memory": ["PLAN.md", "ATTEMPTS.md", "NOTES.md", "状态", "进度", "不需要"],
     "verification_loop": ["命令", "检查", "失败", "最终", "验证"],
     "output_contract": ["最终", "回复", "产物", "未验证", "风险"],
@@ -62,6 +63,14 @@ GOAL_TAG_RULES = {
 PLACEHOLDER_PATTERNS = [
     re.compile(r"\[[^\]]*(?:待确认|路径|命令|说明|什么|如何|例如|填写|TODO)[^\]]*\]"),
     re.compile(r"\b(?:TODO|TBD|FIXME)\b", re.IGNORECASE),
+]
+
+AGENT_ORCHESTRATION_PATTERNS = [
+    re.compile(r"\bsub[- ]?agents?\b", re.IGNORECASE),
+    re.compile(r"\bmain agent\b", re.IGNORECASE),
+    re.compile(r"Agent 协作"),
+    re.compile(r"sub agent", re.IGNORECASE),
+    re.compile(r"子\s*agent", re.IGNORECASE),
 ]
 
 
@@ -74,6 +83,25 @@ class Finding:
 
 def has_any(text: str, needles: list[str]) -> bool:
     return any(needle in text for needle in needles)
+
+
+def mentions_agent_orchestration(text: str) -> bool:
+    return any(pattern.search(text) for pattern in AGENT_ORCHESTRATION_PATTERNS)
+
+
+def has_agent_boundaries(text: str) -> bool:
+    lower_text = text.lower()
+    has_owner = "main agent" in lower_text or "owner" in lower_text or "唯一" in text
+    has_limit = has_any(text, ["只读", "不得", "禁止", "边界", "停止条件"])
+    has_gate = has_any(text, ["确认门", "用户确认", "Grill", "GOAL", "回收", "整合"])
+    return has_owner and has_limit and has_gate
+
+
+def find_section_by_prefix(sections: dict[str, str], prefix: str) -> str:
+    for heading, body in sections.items():
+        if heading.startswith(prefix):
+            return body
+    return ""
 
 
 def normalize_heading(line: str) -> str | None:
@@ -126,6 +154,19 @@ def lint_spec(path: Path) -> list[Finding]:
         for match in pattern.finditer(text):
             findings.append(Finding("WARN", path, f"placeholder remains: {match.group(0)}"))
 
+    if mentions_agent_orchestration(text):
+        agent_body = find_section_by_prefix(sections, "Agent 协作计划")
+        if not agent_body:
+            findings.append(Finding("WARN", path, "mentions agent orchestration but lacks an 'Agent 协作计划' section"))
+        elif not has_agent_boundaries(agent_body):
+            findings.append(
+                Finding(
+                    "WARN",
+                    path,
+                    "agent orchestration may be under-specified; expected main agent owner, sub agent boundaries, and confirmation/merge gates",
+                )
+            )
+
     if "待确认" in sections and "无" not in sections["待确认"] and "确认" in sections["待确认"]:
         findings.append(Finding("WARN", path, "SPEC still has confirmation items; Grill may need to block GOAL generation"))
 
@@ -173,6 +214,20 @@ def lint_goal(path: Path) -> list[Finding]:
         for pattern in PLACEHOLDER_PATTERNS:
             for match in pattern.finditer(body):
                 findings.append(Finding("WARN", path, f"<{tag}> placeholder remains: {match.group(0)}"))
+
+    combined_goal_text = "\n".join(seen.values())
+    agent_body = seen.get("agent_orchestration", "")
+    if mentions_agent_orchestration(combined_goal_text):
+        if not agent_body:
+            findings.append(Finding("WARN", path, "mentions agent orchestration but lacks optional <agent_orchestration> tag"))
+        elif not has_agent_boundaries(agent_body):
+            findings.append(
+                Finding(
+                    "WARN",
+                    path,
+                    "agent orchestration may be under-specified; expected main agent owner, sub agent boundaries, and confirmation/merge gates",
+                )
+            )
 
     if "goal" in seen and len(seen["goal"]) < 20:
         findings.append(Finding("WARN", path, "<goal> is very short; make the outcome measurable"))

@@ -1,11 +1,11 @@
 ---
 name: spec-goal
-description: "将粗需求整理为可验证的 SPEC.md，并在 Grill 审查后生成可执行、可观测的 GOAL.md（或可粘贴的 /goal prompt）。适用于需求意图澄清、SPEC/GOAL 编写、验收标准与 feedback loop 设计、/goal 前置规划。"
+description: "将粗需求澄清为可验证 SPEC，并经 Grill 审查生成可观测、可执行的 GOAL 或 /goal prompt；适用于 /goal 明确意图、前置规划、验收标准与反馈循环设计。"
 ---
 
 # Spec Goal
 
-将模糊开发想法锻造成可执行 `/goal` 合约： 
+将模糊开发想法锻造成可执行 `/goal` 合约：
 
 `Interview -> SPEC -> 用户确认 -> Grill -> 用户确认 -> GOAL -> Codex /goal`
 
@@ -43,6 +43,27 @@ Interview 前先做 Context Scan；需求空间多解时，先用 Research / Bra
 6. 确认后进入目标执行流程：优先启动 `/goal`；若当前环境不能启动 `/goal`，先探测并使用等价的目标执行能力；若仍不可用，则明确说明降级原因，并在当前对话中按 `GOAL.md` 直接执行。
 7. 用户新增会改变产品形态、权限、自动化程度、验收阈值或风险边界的要求时，回到 Interview / SPEC 修订。
 
+## 选择题输出契约
+
+当存在任何“待确认”“需用户决策”“阻塞问题”时，最终回复必须保留一个显式选择题块，不能把选项压缩成普通叙述、总结句或只写“请确认”。
+
+选择题块格式固定如下：
+
+```text
+需要你选择 1 项：
+1. <选项名>（推荐）- <一句话说明收益/风险>
+2. <选项名> - <一句话说明收益/风险>
+3. 其他 - 请补充你的选择或约束
+```
+
+规则：
+
+- 有待决策时，最终回复的最后一段必须是选择题块或紧跟选择题块的“请回复选项编号/名称”；不得以“请回复确认”替代选择。
+- 推荐默认值只能标注“推荐”，不能当作用户已确认。
+- `SPEC.md` 的“待确认”、`GRILL.md` 的“需补问”、最终回复三处的选项必须语义一致；如果文件里列了方案 A/B/C，回复里也必须逐项列出 A/B/C。
+- 若只有 1 个阻塞决策，也必须列出 2-3 个互斥选项和“其他”，不能只给推荐项。
+- 只有当“待确认/需补问”为空时，才允许请求用户回复 `确认` 进入 Grill / GOAL。
+
 ## 模式选择
 
 - **Interview**：用户只有粗需求、想写 SPEC、想把想法变成可执行目标，或当前信息不足以定义验收。
@@ -53,6 +74,39 @@ Interview 前先做 Context Scan；需求空间多解时，先用 Research / Bra
 - **Lint**：对已有 `SPEC.md` / `GOAL.md` 做结构化检查，发现缺失章节、弱验收、占位符和不可观察状态说明。
 
 用最小可用模式；能从仓库读到的事实不要问用户，只有产品意图、范围取舍和验收阈值才让用户决策。
+
+## Main Agent / Sub Agents 协作
+
+`spec-goal` 可以使用 main agent / sub agents 提升调研、审查和验证质量，但不得削弱确认门。默认由 main agent 单独完成；只有当任务存在可并行、只读、可验收的子问题时，才启用 sub agents。
+
+### Main agent 职责
+
+- 作为唯一流程 owner，负责模式选择、用户提问、确认门、文件写入、lint 修正、Grill 判定、GOAL Handoff。
+- 整合 sub agent 结果并自行裁决；不得把 sub agent 输出原样当作已确认事实。
+- 所有会改变产品意图、范围、验收阈值、权限边界、自动化程度或风险接受程度的问题，都必须由 main agent 向用户提问。
+- 当 sub agent 发现新的高影响分歧时，main agent 必须回到 Interview / SPEC 修订，而不是继续生成 GOAL。
+
+### Sub agents 允许的工作
+
+- **context-scan**：只读扫描 README、配置、测试入口、现有 `.goal-specs/`、相关源码或历史 SPEC/GOAL。
+- **research-brainstorm**：只读发散方案空间，列出设计维度、候选方案、推荐项、取舍和必须问用户的决策。
+- **grill-critic**：只读挑战 `SPEC.md` 的多义解释、弱验收、范围膨胀、风险边界和可观测性缺口。
+- **goal-verifier**：只读检查 `GOAL.md` 是否可执行、可观测、可验证，是否保留了确认门和降级策略。
+
+### Sub agents 禁止的工作
+
+- 不得直接问用户、决定用户意图、放行 Grill、生成最终 `GOAL.md` 或启动 Goal Handoff。
+- 不得修改目标业务代码、运行实现型长任务、安装依赖、执行迁移或发起破坏性操作。
+- 不得绕过 `SPEC.md` / `GRILL.md` / `GOAL.md` 的写入目录约定和 lint。
+- 不得把“推荐默认值”写成“用户已确认”。
+
+### 使用与记录规则
+
+- 启用 sub agents 前，main agent 必须给每个 sub agent 一个有边界的只读任务、输入路径、预期输出和停止条件。
+- sub agent 输出必须被归类为：仓库事实、候选方案、需用户决策、非阻塞执行决策、残余风险。
+- 若启用了 sub agents，`SPEC.md` 的“调研脑暴摘要（如触发）”或“Agent 协作计划”必须记录使用了哪些 lanes、各自产出和哪些问题仍由 main agent 裁决。
+- 若 `GOAL.md` 允许执行阶段继续使用 sub agents，必须在 `<workflow>` 或 `<agent_orchestration>` 中写清 owner、并行 lanes、禁止事项、状态文件更新时机和回收/整合方式。
+- 即使使用 sub agents，最终回复仍必须由 main agent 负责，并遵守“选择题输出契约”。
 
 ## Interview
 
@@ -86,7 +140,8 @@ Research / Brainstorm 只允许读上下文和参考资料，不实现、不写 
 
 未知项写成 `待确认`，下一轮只围绕阻塞缺口提问。生成或更新后必须停止，请求用户确认，并写明：
 
-- “请回复 `确认` 才会进入 Grill / GOAL；未确认前不会实现。”
+- 若“待确认”为空：“请回复 `确认` 才会进入 Grill / GOAL；未确认前不会实现。”
+- 若“待确认”非空：不得请求总确认，必须按“选择题输出契约”让用户先选择最高影响的 1 个阻塞决策。
 - 当前采用了哪些推荐默认值。
 - 哪些项仍然是风险或待确认。
 
@@ -111,6 +166,8 @@ Grill 输出必须给出一个判定：
 - **不适合 goal**：说明为什么该任务更适合研究、人工决策、一次性问答或高风险人工流程。
 
 每个阻塞问题说明“为什么重要”、“两种可能解释”、“推荐默认值”。Grill 通过后仍必须停止并请求二次确认；不要把“Grill 通过”解释为“可以直接实现”。
+
+若 Grill 判定为“需补问”，最终回复必须按“选择题输出契约”为最高优先级阻塞问题提供完整选项；不得只输出问题列表或让用户自由发挥。
 
 Grill 必须区分两类未决事项：
 
@@ -166,4 +223,4 @@ python3 scripts/spec_goal_lint.py --goal .goal-specs/<feature>/GOAL.md
 
 根据请求输出：`.goal-specs/<feature>/SPEC.md`、Grill 审查报告、`.goal-specs/<feature>/GOAL.md`、可粘贴到 `/goal` 的 prompt body、必要的 `.goal-specs/<feature>/PLAN.md` / `.goal-specs/<feature>/ATTEMPTS.md` / `.goal-specs/<feature>/NOTES.md` scaffold、`scripts/spec_goal_lint.py` 检查结果。
 
-最终回复保持简洁，说明生成了什么、Grill 判定、还剩哪些风险或待确认项，并明确下一步需要用户回复“确认”还是进入 `/goal`。
+最终回复保持简洁，说明生成了什么、Grill 判定、还剩哪些风险或待确认项。若仍有待确认项，最后必须输出选择题块；若无待确认项，才明确下一步需要用户回复“确认”还是进入 `/goal`。

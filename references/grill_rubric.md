@@ -67,6 +67,14 @@ Grill 的目标是发现 `SPEC.md` 中会导致 `/goal` 长跑失败的模糊、
 - Interview 问题是否来自方案空间中的关键分歧？
 - 如果未触发 Research / Brainstorm，是否说明需求空间为何已足够收敛？
 
+### 10. Agent 协作是否越界
+
+- 如果 SPEC 启用了 sub agents，是否写明 main agent 是唯一 owner？
+- 每个 sub agent lane 是否有只读输入、输出要求和停止条件？
+- 是否禁止 sub agents 直接问用户、改业务代码、放行 Grill、生成最终 GOAL 或运行实现型长任务？
+- sub agent 产出是否被归类为仓库事实、候选方案、需用户决策、非阻塞执行决策或残余风险？
+- 如果未启用 sub agents，是否能说明任务足够窄，main agent 单独处理不会降低调研/审查质量？
+
 ## 输出格式
 
 ```md
@@ -86,6 +94,12 @@ Grill 的目标是发现 `SPEC.md` 中会导致 `/goal` 长跑失败的模糊、
 ## 非阻塞执行决策
 
 - [执行阶段可自行裁决的事项]：[为什么不改变用户意图，以及应受哪些 SPEC 约束]
+
+## Agent 协作审查
+
+- main agent owner：[是否明确]
+- sub agent lanes：[启用/未启用；若启用，列出 lanes 和边界]
+- 越权风险：[是否存在绕过确认门、实现越权或结果未回收的问题]
 
 ## 可直接采用的修订
 
