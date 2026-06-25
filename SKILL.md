@@ -1,11 +1,11 @@
 ---
 name: spec-goal
-description: "将粗需求澄清为可验证 SPEC，并经 Grill 审查生成可观测、可执行的 GOAL 或 /goal prompt；适用于 /goal 明确意图、前置规划、验收标准与反馈循环设计。"
+description: "将模糊想法和需求澄清为可验证 SPEC，并经 Grill 审查生成可观测、可执行的 GOAL 或 /goal prompt；适用于 /goal 明确意图、前置规划、验收标准与反馈循环设计，使智能体能够更可靠地工作。"
 ---
 
 # Spec Goal
 
-将模糊开发想法锻造成可执行 `/goal` 合约：
+将模糊想法和需求锻造成可执行 `/goal` 合约：
 
 `Interview -> SPEC -> 用户确认 -> Grill -> 用户确认 -> GOAL -> Codex /goal`
 
