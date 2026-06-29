@@ -31,8 +31,12 @@
 [阶段化执行顺序：探索、确认计划、实现、快速验证、修正、最终验证。标出可并行读取和验证门。]
 </workflow>
 
+<goal_handoff>
+[用户回复“确认执行 / 开始执行 / 进入 goal / 执行”后的执行入口：优先启动原生 /goal 或 goal tool；若不可用，探测 Trae 等价目标执行能力；若仍不可用，说明降级原因，并在当前 Trae 对话中按本 GOAL.md 直接执行，不再要求用户二次确认。降级执行前必须重新读取 GOAL.md，检查 unresolved user decisions，初始化或更新 PLAN.md / ATTEMPTS.md / NOTES.md；如 agent_orchestration 授权，可指派其他 agent，否则当前 Trae agent 顺序执行。]
+</goal_handoff>
+
 <agent_orchestration>
-[可选。若执行阶段允许使用 sub agents，写明 main agent owner、可并行 lanes、每个 lane 的只读/可写边界、禁止事项、状态文件更新时机、结果回收方式；若不启用，写“不启用 sub agents，原因是任务足够窄”。]
+[必填。若执行阶段允许使用 sub agents，写明 main agent owner、可并行 lanes、每个 lane 的只读/可写边界、禁止事项、状态文件更新时机、结果回收方式；若不启用，写“不启用 sub agents，原因是任务足够窄”。]
 </agent_orchestration>
 
 <working_memory>
@@ -61,7 +65,8 @@
 - 验收条件映射到 `<done_when>`。
 - 快速检查和最终检查映射到 `<feedback_loop>` 与 `<verification_loop>`。
 - 执行阶段映射到 `<workflow>`。
-- 如果 SPEC 启用了 Agent 协作计划，映射到可选 `<agent_orchestration>`；不启用时可省略该 tag，或写明不启用原因。
+- Goal Handoff 和 Trae 降级执行策略映射到必填 `<goal_handoff>`。
+- 如果 SPEC 启用了 Agent 协作计划，映射到 `<agent_orchestration>`；不启用时写明不启用原因。
 - 可观测状态和长期记录映射到 `<working_memory>`。
 - `SPEC.md` 的工作记忆与可观测性映射到 `<working_memory>` 和 `<output_contract>`；字段要求和更新时机参考 `references/observability_state.md`。
 
@@ -80,6 +85,18 @@
 - 不扩大范围，不新增依赖，除非 GOAL 明确允许。
 - 按 `<working_memory>` 的要求维护状态文件；验证失败和阶段切换必须更新状态。
 - 最终回复必须说明验证证据和未覆盖风险。
+
+## 默认 Goal Handoff 规则
+
+必须放入 `<goal_handoff>`：
+
+- 用户未明确回复“确认执行 / 开始执行 / 进入 goal / 执行”时，只交付 GOAL，不开始实现。
+- 用户确认执行后，优先启动原生 `/goal` 或 goal tool。
+- 若当前 Trae 环境没有原生 `/goal`，先探测等价目标执行能力。
+- 若仍不可用，声明降级为当前 Trae agent 按 `.goal-specs/<feature>/GOAL.md` 直接执行；该降级不需要用户再次确认。
+- 降级执行前检查 `GOAL.md` 是否仍有 unresolved user decisions；如有，停止并回到用户决策。
+- 初始化或更新 `.goal-specs/<feature>/PLAN.md`、`.goal-specs/<feature>/ATTEMPTS.md`、`.goal-specs/<feature>/NOTES.md`，并在阶段切换、验证失败、agent lane 回收和最终验证前更新。
+- 如果 `<agent_orchestration>` 授权且当前环境支持指派其他 agent，可由 main agent 派发 bounded lanes；否则由当前 Trae agent 按同一边界顺序执行。
 
 ## Lint 规则
 
