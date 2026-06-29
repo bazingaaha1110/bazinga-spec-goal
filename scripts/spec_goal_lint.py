@@ -33,6 +33,8 @@ GOAL_REQUIRED_TAGS = [
     "done_when",
     "feedback_loop",
     "workflow",
+    "goal_handoff",
+    "agent_orchestration",
     "working_memory",
     "verification_loop",
     "execution_rules",
@@ -54,6 +56,7 @@ GOAL_TAG_RULES = {
     "done_when": ["命令", "文件", "可观察", "通过", "达到", "产物"],
     "feedback_loop": ["快速", "耗时", "节奏", "最终"],
     "workflow": ["探索", "实现", "验证", "修正", "阶段"],
+    "goal_handoff": ["确认执行", "/goal", "等价", "降级", "GOAL.md", "PLAN.md", "ATTEMPTS.md", "NOTES.md"],
     "agent_orchestration": ["main agent", "owner", "sub agent", "lane", "只读", "不得", "禁止", "确认门", "回收"],
     "working_memory": ["PLAN.md", "ATTEMPTS.md", "NOTES.md", "状态", "进度", "不需要"],
     "verification_loop": ["命令", "检查", "失败", "最终", "验证"],
@@ -95,6 +98,19 @@ def has_agent_boundaries(text: str) -> bool:
     has_limit = has_any(text, ["只读", "不得", "禁止", "边界", "停止条件"])
     has_gate = has_any(text, ["确认门", "用户确认", "Grill", "GOAL", "回收", "整合"])
     return has_owner and has_limit and has_gate
+
+
+def agent_orchestration_disabled(text: str) -> bool:
+    return has_any(text, ["不启用", "不使用", "不指派"]) and has_any(text, ["原因", "任务足够窄", "顺序执行"])
+
+
+def has_goal_handoff_protocol(text: str) -> bool:
+    has_trigger = has_any(text, ["确认执行", "开始执行", "进入 goal", "执行"])
+    has_native_goal = has_any(text, ["/goal", "goal tool", "原生"])
+    has_fallback = has_any(text, ["等价", "降级", "当前 Trae", "当前对话"])
+    has_state = has_any(text, ["PLAN.md", "ATTEMPTS.md", "NOTES.md"])
+    has_decision_gate = has_any(text, ["unresolved user decisions", "需用户决策", "再次确认", "二次确认"])
+    return has_trigger and has_native_goal and has_fallback and has_state and has_decision_gate
 
 
 def find_section_by_prefix(sections: dict[str, str], prefix: str) -> str:
@@ -216,11 +232,21 @@ def lint_goal(path: Path) -> list[Finding]:
                 findings.append(Finding("WARN", path, f"<{tag}> placeholder remains: {match.group(0)}"))
 
     combined_goal_text = "\n".join(seen.values())
+    goal_handoff_body = seen.get("goal_handoff", "")
+    if goal_handoff_body and not has_goal_handoff_protocol(goal_handoff_body):
+        findings.append(
+            Finding(
+                "WARN",
+                path,
+                "goal handoff may be under-specified; expected execution trigger, native /goal attempt, Trae fallback, state files, and decision gate handling",
+            )
+        )
+
     agent_body = seen.get("agent_orchestration", "")
     if mentions_agent_orchestration(combined_goal_text):
         if not agent_body:
-            findings.append(Finding("WARN", path, "mentions agent orchestration but lacks optional <agent_orchestration> tag"))
-        elif not has_agent_boundaries(agent_body):
+            findings.append(Finding("WARN", path, "mentions agent orchestration but lacks <agent_orchestration> tag"))
+        elif not agent_orchestration_disabled(agent_body) and not has_agent_boundaries(agent_body):
             findings.append(
                 Finding(
                     "WARN",

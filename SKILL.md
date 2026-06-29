@@ -7,7 +7,7 @@ description: "将模糊想法和需求澄清为可验证 SPEC，并经 Grill 审
 
 将模糊想法和需求锻造成可执行 `/goal` 合约：
 
-`Interview -> SPEC -> 用户确认 -> Grill -> 用户确认 -> GOAL -> Codex /goal`
+`Interview -> SPEC(确认) -> Grill(确认) -> GOAL -> Handoff(/goal 或 Trae 降级执行)`
 
 Interview 前先做 Context Scan；需求空间多解时，先用 Research / Brainstorm 做只读发散，再开始提问。
 
@@ -40,7 +40,7 @@ Interview 前先做 Context Scan；需求空间多解时，先用 Research / Bra
 3. 默认值不能替代用户确认。
 4. 没有明确“确认”“确认执行”“开始 goal”“进入 /goal”等回复，不得生成最终 GOAL 或实现。
 5. 确认前只允许读上下文、提问、写 SPEC 草稿、Grill、写 GOAL 草稿；不得改目标业务代码或运行实现型长任务。
-6. 确认后进入目标执行流程：优先启动 `/goal`；若当前环境不能启动 `/goal`，先探测并使用等价的目标执行能力；若仍不可用，则明确说明降级原因，并在当前对话中按 `GOAL.md` 直接执行。
+6. 确认后进入目标执行流程：优先启动 `/goal`；若当前环境不能启动 `/goal`，先探测并使用等价的目标执行能力；若仍不可用，则明确说明降级原因，并在当前 Trae 对话中按 `GOAL.md` 直接执行，不再要求用户二次确认。
 7. 用户新增会改变产品形态、权限、自动化程度、验收阈值或风险边界的要求时，回到 Interview / SPEC 修订。
 
 ## 选择题输出契约
@@ -107,6 +107,16 @@ Interview 前先做 Context Scan；需求空间多解时，先用 Research / Bra
 - 若启用了 sub agents，`SPEC.md` 的“调研脑暴摘要（如触发）”或“Agent 协作计划”必须记录使用了哪些 lanes、各自产出和哪些问题仍由 main agent 裁决。
 - 若 `GOAL.md` 允许执行阶段继续使用 sub agents，必须在 `<workflow>` 或 `<agent_orchestration>` 中写清 owner、并行 lanes、禁止事项、状态文件更新时机和回收/整合方式。
 - 即使使用 sub agents，最终回复仍必须由 main agent 负责，并遵守“选择题输出契约”。
+
+### 执行阶段 Agent 编排
+
+用户明确回复“确认执行 / 开始执行 / 进入 goal / 执行”后，Trae 可以在 Goal Handoff 或降级执行阶段指派其他 agent，但必须满足：
+
+- `GOAL.md` 的 `<agent_orchestration>` 明确授权 agent lane、owner、输入路径、可读/可写边界、禁止事项、停止条件和结果回收方式。
+- main agent 始终是唯一 owner，负责保护确认门、整合结果、裁决执行细节、更新状态文件和最终汇报；其他 agent 不得直接问用户或改变产品意图、范围、验收阈值、权限边界、自动化程度或风险接受程度。
+- 执行阶段 sub agents 可以承担 GOAL 授权的独立实现、验证、诊断或只读调研 lane；未被 GOAL 授权的 lane 只能由 main agent 顺序执行或回到用户确认。
+- 若环境支持 agent 指派工具，优先按 `<agent_orchestration>` 并行派发；若不支持，当前 Trae agent 必须说明原因，并按同一 lane 边界顺序执行。
+- 每个 lane 的开始、关键尝试、验证结果和回收结论必须写入 `.goal-specs/<feature>/PLAN.md`、`.goal-specs/<feature>/ATTEMPTS.md` 或 `.goal-specs/<feature>/NOTES.md`。
 
 ## Interview
 
@@ -194,10 +204,12 @@ Grill 必须单独检查关键名词是否被过早收敛：如果 `SPEC.md` 中
 - 可执行验收标准
 - 快速反馈循环和最终验证
 - 阶段化 workflow
+- Goal Handoff：用户确认执行后如何启动 `/goal`、探测等价能力、降级为 Trae 当前 agent 执行，以及是否允许指派其他 agent
+- Agent 编排策略：执行阶段启用哪些 sub agent lanes；若不启用，必须写明原因
 - 工作记忆文件，例如 `PLAN.md`、`ATTEMPTS.md`、`NOTES.md`，或说明为什么不需要
 - 输出契约和最终回复格式
 
-生成 `.goal-specs/<feature>/GOAL.md` 时读取 `references/observability_state.md`，把适合该任务的状态文件、字段和更新时机写入 `<working_memory>` 与 `<output_contract>`。这只是执行合约，不代表 `spec-goal` 自己开始实现。
+生成 `.goal-specs/<feature>/GOAL.md` 时读取 `references/observability_state.md`，把适合该任务的状态文件、字段和更新时机写入 `<working_memory>` 与 `<output_contract>`，并把 Goal Handoff 降级步骤写入 `<goal_handoff>`。这只是执行合约，不代表 `spec-goal` 自己开始实现。
 
 写入文件后运行 lint：
 
@@ -212,7 +224,9 @@ python3 scripts/spec_goal_lint.py --goal .goal-specs/<feature>/GOAL.md
 - 如果用户没有明确确认执行，只交付 `GOAL.md` / `/goal` prompt 草稿并停止。
 - 如果用户回复“执行”“开始执行”“确认执行”等执行意图，必须进入 Goal Handoff。
 - Goal Handoff 优先启动 `/goal` 目标模式或 goal 工具；若当前环境不能直接启动 `/goal`，先探测并使用等价的目标执行能力；若仍不可用，则明确说明降级原因，并在当前对话中按 `GOAL.md` 直接执行。
-- 不得跳过 Goal Handoff 探测而直接手动实现。
+- 降级执行时不再要求用户再次确认；必须重新读取 `.goal-specs/<feature>/GOAL.md`，检查是否仍有 unresolved user decisions，初始化或更新 `.goal-specs/<feature>/PLAN.md`、`.goal-specs/<feature>/ATTEMPTS.md`、`.goal-specs/<feature>/NOTES.md`，再按 `<workflow>` 分阶段执行。
+- 若 `GOAL.md` 的 `<agent_orchestration>` 允许，降级执行也可以指派其他 agent；否则由当前 Trae agent 顺序执行。
+- 不得跳过 Goal Handoff 探测而直接手动实现；不得把“需要用户决策”的新分歧伪装成降级执行细节。
 
 ## 安全边界
 
