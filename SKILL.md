@@ -40,7 +40,7 @@ Interview 前先做 Context Scan；需求空间多解时，先用 Research / Bra
 3. 默认值不能替代用户确认。
 4. 没有明确“确认”“确认执行”“开始 goal”“进入 /goal”等回复，不得生成最终 GOAL 或实现。
 5. 确认前只允许读上下文、提问、写 SPEC 草稿、Grill、写 GOAL 草稿；不得改目标业务代码或运行实现型长任务。
-6. 确认后进入目标执行流程：优先启动 `/goal`；若当前环境不能启动 `/goal`，先探测并使用等价的目标执行能力；若仍不可用，则明确说明降级原因，并在当前 Trae 对话中按 `GOAL.md` 直接执行，不再要求用户二次确认。
+6. 确认后进入目标执行流程：优先启动 `/goal` 或可调用的 goal tracking 工具；`create_goal` / `update_goal` / `get_goal` 属于原生 goal 能力，不能仅因没有 slash-command 形态的 `/goal` 就判定“没有原生 /goal 工具”。若当前环境既没有 slash-command `/goal`，也没有可调用的 goal tracking 工具，先探测并使用等价的目标执行能力；若仍不可用，则明确说明降级原因，并在当前 Trae 对话中按 `GOAL.md` 直接执行，不再要求用户二次确认。
 7. 用户新增会改变产品形态、权限、自动化程度、验收阈值或风险边界的要求时，回到 Interview / SPEC 修订。
 8. 用户、Grill 或执行阶段明确“打回 / 退回 / 重来 / 回到 SPEC / 回到 Interview”时，必须回滚到 SPEC 或 Interview，失效旧 `GRILL.md` / `GOAL.md`，停止执行，自省后向用户询问下一步关键决策。
 
@@ -234,7 +234,7 @@ python3 scripts/spec_goal_lint.py --goal .goal-specs/<feature>/GOAL.md
 
 - 如果用户没有明确确认执行，只交付 `GOAL.md` / `/goal` prompt 草稿并停止。
 - 如果用户回复“执行”“开始执行”“确认执行”等执行意图，必须进入 Goal Handoff。
-- Goal Handoff 优先启动 `/goal` 目标模式或 goal 工具；若当前环境不能直接启动 `/goal`，先探测并使用等价的目标执行能力；若仍不可用，则明确说明降级原因，并在当前对话中按 `GOAL.md` 直接执行。
+- Goal Handoff 优先启动 `/goal` 目标模式或 goal 工具。判定时必须先检查当前可用工具列表：`create_goal` / `update_goal` / `get_goal` 这类 goal tracking 工具属于原生 goal 能力；不能仅因为没有 slash-command 形态的 `/goal` 就声称“当前会话没有原生 /goal 工具”。若当前环境既没有 slash-command `/goal`，也没有可调用的 goal tracking 工具，再探测并使用等价的目标执行能力；若仍不可用，则明确说明降级原因，并在当前对话中按 `GOAL.md` 直接执行。
 - 降级执行时不再要求用户再次确认；必须重新读取 `.goal-specs/<feature>/GOAL.md`，检查是否仍有 unresolved user decisions，初始化或更新 `.goal-specs/<feature>/PLAN.md`、`.goal-specs/<feature>/ATTEMPTS.md`、`.goal-specs/<feature>/NOTES.md`，再按 `<workflow>` 分阶段执行。
 - 若 `GOAL.md` 的 `<agent_orchestration>` 允许，降级执行也可以指派其他 agent；否则由当前 Trae agent 顺序执行。
 - 不得跳过 Goal Handoff 探测而直接手动实现；不得把“需要用户决策”的新分歧伪装成降级执行细节。
