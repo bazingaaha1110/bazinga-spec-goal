@@ -32,7 +32,7 @@
 </workflow>
 
 <goal_handoff>
-[用户回复“确认执行 / 开始执行 / 进入 goal / 执行”后的执行入口：优先启动原生 /goal 或 goal tool；若不可用，探测 Trae 等价目标执行能力；若仍不可用，说明降级原因，并在当前 Trae 对话中按本 GOAL.md 直接执行，不再要求用户二次确认。降级执行前必须重新读取 GOAL.md，检查 unresolved user decisions，初始化或更新 PLAN.md / ATTEMPTS.md / NOTES.md；如 agent_orchestration 授权，可指派其他 agent，否则当前 Trae agent 顺序执行。]
+[用户回复“确认执行 / 开始执行 / 进入 goal / 执行”后的执行入口：优先启动原生 /goal 或 goal tool；create_goal / update_goal / get_goal 这类 goal tracking 工具属于原生 goal 能力，不能仅因没有 slash-command /goal 就判定不可用。若 slash-command /goal 与 goal tracking 工具都不可用，再探测 Trae 等价目标执行能力；若仍不可用，说明降级原因，并在当前 Trae 对话中按本 GOAL.md 直接执行，不再要求用户二次确认。降级执行前必须重新读取 GOAL.md，检查 unresolved user decisions，初始化或更新 PLAN.md / ATTEMPTS.md / NOTES.md；如 agent_orchestration 授权，可指派其他 agent，否则当前 Trae agent 顺序执行。]
 </goal_handoff>
 
 <agent_orchestration>
@@ -92,7 +92,8 @@
 
 - 用户未明确回复“确认执行 / 开始执行 / 进入 goal / 执行”时，只交付 GOAL，不开始实现。
 - 用户确认执行后，优先启动原生 `/goal` 或 goal tool。
-- 若当前 Trae 环境没有原生 `/goal`，先探测等价目标执行能力。
+- 启动前必须检查当前可用工具列表：`create_goal` / `update_goal` / `get_goal` 这类 goal tracking 工具属于原生 goal 能力；不能仅因为没有 slash-command 形态的 `/goal` 就声称“当前会话没有原生 /goal 工具”。
+- 若当前 Trae 环境既没有 slash-command `/goal`，也没有可调用的 goal tracking 工具，才探测等价目标执行能力。
 - 若仍不可用，声明降级为当前 Trae agent 按 `.goal-specs/<feature>/GOAL.md` 直接执行；该降级不需要用户再次确认。
 - 降级执行前检查 `GOAL.md` 是否仍有 unresolved user decisions；如有，停止并回到用户决策。
 - 初始化或更新 `.goal-specs/<feature>/PLAN.md`、`.goal-specs/<feature>/ATTEMPTS.md`、`.goal-specs/<feature>/NOTES.md`，并在阶段切换、验证失败、agent lane 回收和最终验证前更新。
