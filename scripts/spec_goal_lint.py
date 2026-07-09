@@ -14,9 +14,11 @@ from pathlib import Path
 SPEC_REQUIRED_HEADINGS = [
     "目标",
     "背景与当前状态",
+    "未知清单 / Unknowns Ledger",
     "非目标",
     "用户可见行为 / 开发者可观察结果",
     "相关上下文",
+    "执行环境与上层指令",
     "约束与风险边界",
     "done_when",
     "scorecard",
@@ -28,6 +30,8 @@ SPEC_REQUIRED_HEADINGS = [
 GOAL_REQUIRED_TAGS = [
     "goal",
     "context",
+    "runtime_contract",
+    "unknowns_handling",
     "constraints",
     "scorecard",
     "done_when",
@@ -47,10 +51,14 @@ SPEC_SECTION_RULES = {
     "scorecard": ["阈值", "回归", "停止", "检查", "评分"],
     "feedback_loop": ["快速", "耗时", "节奏", "最终"],
     "工作记忆与可观测性": ["PLAN.md", "ATTEMPTS.md", "NOTES.md", "状态", "进度", "不需要"],
+    "执行环境与上层指令": ["AGENTS.md", "agent guidance", "runtime", "运行时", "workflow", "提交", "验证", "禁止", "未发现", "不适用"],
+    "未知清单 / Unknowns Ledger": ["Known Knowns", "Known Unknowns", "Unknown Knowns", "Unknown Unknowns", "盲点", "保守", "待确认", "未发现"],
 }
 
 GOAL_TAG_RULES = {
     "context": ["rg", "文件", "目录", "测试", "README", "入口"],
+    "runtime_contract": ["AGENTS.md", "agent guidance", "runtime", "运行时", "workflow", "提交", "验证", "禁止", "未发现", "不适用"],
+    "unknowns_handling": ["Known Knowns", "Known Unknowns", "Unknown Knowns", "Unknown Unknowns", "Deviations", "保守", "SPEC"],
     "constraints": ["非目标", "不做", "禁止", "约束", "风险"],
     "scorecard": ["阈值", "回归", "停止", "检查", "评分"],
     "done_when": ["命令", "文件", "可观察", "通过", "达到", "产物"],
@@ -74,6 +82,31 @@ AGENT_ORCHESTRATION_PATTERNS = [
     re.compile(r"Agent 协作"),
     re.compile(r"sub agent", re.IGNORECASE),
     re.compile(r"子\s*agent", re.IGNORECASE),
+]
+
+INTERVIEW_CONFIRMED_MARKERS = [
+    "已确认",
+    "仓库事实已收敛",
+    "仓库事实",
+    "已回答",
+    "用户已",
+    "已由",
+    "不适用",
+]
+
+INTERVIEW_PENDING_MARKERS = [
+    "待确认",
+    "需用户",
+    "阻塞",
+    "未确认",
+    "未回答",
+]
+
+UNKNOWN_LEDGER_MARKERS = [
+    "Known Knowns",
+    "Known Unknowns",
+    "Unknown Knowns",
+    "Unknown Unknowns",
 ]
 
 
@@ -111,6 +144,29 @@ def has_goal_handoff_protocol(text: str) -> bool:
     has_state = has_any(text, ["PLAN.md", "ATTEMPTS.md", "NOTES.md"])
     has_decision_gate = has_any(text, ["unresolved user decisions", "需用户决策", "再次确认", "二次确认"])
     return has_trigger and has_native_goal and has_fallback and has_state and has_decision_gate
+
+
+def pending_decisions_cleared(text: str) -> bool:
+    compact = re.sub(r"\s+", "", text)
+    if not compact:
+        return False
+    cleared_markers = ["无", "没有", "无待确认", "无需"]
+    return any(marker in compact for marker in cleared_markers)
+
+
+def count_confirmed_interview_dimensions(text: str) -> int:
+    count = 0
+    for raw_line in text.splitlines():
+        line = raw_line.strip()
+        if not re.match(r"^(?:[-*]|\d+[.)、])\s*", line):
+            continue
+        if "完成门状态" in line or "下一轮最高影响问题" in line:
+            continue
+        if any(marker in line for marker in INTERVIEW_PENDING_MARKERS):
+            continue
+        if any(marker in line for marker in INTERVIEW_CONFIRMED_MARKERS):
+            count += 1
+    return count
 
 
 def find_section_by_prefix(sections: dict[str, str], prefix: str) -> str:
@@ -166,6 +222,12 @@ def lint_spec(path: Path) -> list[Finding]:
                 )
             )
 
+    unknowns_body = find_section_by_prefix(sections, "未知清单")
+    if unknowns_body:
+        for marker in UNKNOWN_LEDGER_MARKERS:
+            if marker not in unknowns_body:
+                findings.append(Finding("ERROR", path, f"Unknowns Ledger missing category: {marker}"))
+
     for pattern in PLACEHOLDER_PATTERNS:
         for match in pattern.finditer(text):
             findings.append(Finding("WARN", path, f"placeholder remains: {match.group(0)}"))
@@ -185,6 +247,37 @@ def lint_spec(path: Path) -> list[Finding]:
 
     if "待确认" in sections and "无" not in sections["待确认"] and "确认" in sections["待确认"]:
         findings.append(Finding("WARN", path, "SPEC still has confirmation items; Grill may need to block GOAL generation"))
+
+    pending_body = sections.get("待确认", "")
+    coverage_body = find_section_by_prefix(sections, "Interview 覆盖状态")
+    if pending_body:
+        if not coverage_body:
+            level = "ERROR" if pending_decisions_cleared(pending_body) else "WARN"
+            findings.append(
+                Finding(
+                    level,
+                    path,
+                    "SPEC lacks an 'Interview 覆盖状态' section; cannot prove the Interview completion gate",
+                )
+            )
+        elif pending_decisions_cleared(pending_body):
+            confirmed_count = count_confirmed_interview_dimensions(coverage_body)
+            if confirmed_count < 5:
+                findings.append(
+                    Finding(
+                        "ERROR",
+                        path,
+                        f"Interview completion gate not met: only {confirmed_count} confirmed dimensions recorded; need at least 5 before clearing 待确认",
+                    )
+                )
+            if any(marker in coverage_body for marker in INTERVIEW_PENDING_MARKERS):
+                findings.append(
+                    Finding(
+                        "ERROR",
+                        path,
+                        "Interview 覆盖状态 still contains pending/blocking markers while 待确认 is cleared",
+                    )
+                )
 
     return findings
 

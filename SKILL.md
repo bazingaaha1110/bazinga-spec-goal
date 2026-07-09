@@ -7,9 +7,9 @@ description: "将模糊想法和需求澄清为可验证 SPEC，并经 Grill 审
 
 将模糊想法和需求锻造成可执行 `/goal` 合约：
 
-`Interview -> SPEC(确认) -> Grill(确认) -> GOAL -> Handoff(/goal 或 Trae 降级执行)`
+`Context Scan -> Unknowns Pass -> Research/Brainstorm -> Interview -> SPEC(确认) -> Grill(确认) -> GOAL -> Handoff(/goal 或 Trae 降级执行)`
 
-Interview 前先做 Context Scan；需求空间多解时，先用 Research / Brainstorm 做只读发散，再开始提问。
+Interview 前先做 Context Scan 和 Unknowns Pass：本地仓库事实优先；联网搜和知识搜能力默认开启，按相关性自动补充，跳过时必须记录原因；同时读取目标仓库或用户消息提供的 `AGENTS.md` / agent guidance / runtime overlay，抽取执行协议、验证门和 workflow 能力边界；把已知事实、待决问题、隐性偏好和潜在盲区写成可追踪清单；需求空间多解时，先用 Research / Brainstorm 做只读发散，再开始提问。
 
 先读仓库事实，再问会改变目标、范围、验收、风险或执行方式的问题。**不得跳过确认或直接实现。**
 
@@ -27,20 +27,86 @@ Interview 前先做 Context Scan；需求空间多解时，先用 Research / Bra
   PLAN.md
   ATTEMPTS.md
   NOTES.md
+  prototypes/   # 可选，仅用于澄清 Unknown Knowns 的低保真草稿，不是业务实现
 ```
 
 - `<feature>` 使用 3-6 个词的 kebab-case 名称，可从用户目标推导；若已有当前专题目录，优先复用。
 - 不得把 `SPEC.md`、`GRILL.md`、`GOAL.md`、`PLAN.md`、`ATTEMPTS.md` 或 `NOTES.md` 写到仓库根目录。
 - 最终回复和 GOAL Handoff 必须使用带 `.goal-specs/<feature>/` 前缀的路径。
 
+## Context Scan / 联网搜 / 知识搜
+
+Context Scan 是 Interview 前的只读阶段，用于减少无效提问；它不能替代用户确认门，也不能启动实现。先读本地仓库事实，再默认判定联网搜和知识搜是否相关；命中触发条件时自动执行，跳过时必须写明本地上下文为何足够收敛。
+
+### Agent guidance / Runtime 契约扫描
+
+每次 Context Scan 还必须做一次只读的执行环境扫描，用来把仓库级 agent 协议和当前会话能力写入 SPEC/GOAL，而不是留给执行 agent 猜测。
+
+- **读取范围**：目标仓库根目录或上级目录中的 `AGENTS.md`、`CLAUDE.md`、`.codex` / `.agents` / `.omx` 中可见的只读说明、用户消息内粘贴的 agent guidance、以及当前会话可用的 goal/sub-agent/tool 能力。找不到时必须记录“未发现”或权限缺口。
+- **提取内容**：模式/技能触发规则、确认门、可用与 runtime-only workflow、sub agent 使用边界、验证顺序、提交信息协议、禁止新增依赖/破坏性操作/高权限长跑等约束。
+- **冲突处理**：仓库级 autonomy 或 runtime 指令不能覆盖 `spec-goal` 的用户确认门。若上层指令与 `spec-goal` 冲突，按系统/用户/skill 优先级裁决并记录；若裁决会改变目标、权限、验收或风险接受程度，回到 Interview 让用户选择。
+- **Runtime-only 能力**：例如 OMX `$team`、`$ralph`、`$autopilot` 等，只有在当前会话确实具备对应 runtime 时，才能写成 GOAL Handoff 的主入口；否则只能写成“可选/不可用”，并优先使用原生 goal tool、可用 sub agent 或当前 agent 降级执行。
+- **记录位置**：`SPEC.md` 必须写入“执行环境与上层指令”，`GOAL.md` 必须写入 `<runtime_contract>`。若外部参考链接（例如 X article）不可访问，只记录 URL、访问时间、失败形态和缺口，不得推断正文观点。
+
+### 默认开启与触发条件
+
+- **默认开启**：每次 Interview 前都必须对联网搜和知识搜做一次相关性判定。匹配任一触发条件时自动执行，不需要向用户预先确认；不触发时也要记录跳过原因。默认开启不是无差别全网/全飞书扫描，仍必须遵守最小必要、只读和权限边界。
+- **联网搜**：需求依赖外部 SDK/API/平台规则、竞品或公开资料、实时变化信息，用户要求参考外部方案，或本地仓库无法解释关键约束时触发。优先官方文档、标准、源码仓库、发布说明等一手来源；必须记录查询词、来源 URL、访问时间和哪些结论仍可能过期。
+- **知识搜**：需求可能已有组织内部上下文、历史讨论、需求文档、项目群、owner 或组织架构线索时触发。优先使用当前用户身份可见的飞书消息、飞书文档/云空间搜索、通讯录或原生 OpenAPI 探索；权限不足、工具缺失或搜索不可用时必须记录缺口，不得用猜测补齐。
+- **不触发**：纯本地窄改、无外部/内部上下文依赖，且仓库事实足够定义 SPEC 时，可以写“未触发，原因是需求空间已由本地上下文收敛”。
+
+### 知识搜优先级
+
+按最小必要、只读、可审计原则检索，不能发送消息、改文档权限、批量下载敏感内容或扩大到无关私人内容。
+
+1. **用户个人可见消息与文档**：用户提供的飞书链接、用户自己可见/创建/近期编辑的文档、个人收藏或与关键词直接相关的私聊/消息优先。能通过仓库名、feature 名、用户原话、时间范围收敛时必须先收敛再搜。
+2. **需求群 / 项目群**：搜索与需求、项目、仓库或 feature 名相关的群聊、话题、消息、置顶或文件线索；记录群名或 chat_id、关键词、时间范围和命中摘要。
+3. **组织架构 / owner 线索**：用通讯录解析人员、部门、邮箱或 open_id；若需要部门树、按部门列人或组织架构图且现有技能不覆盖，先用飞书 OpenAPI 探索原生接口。不可用时记录为权限/能力缺口。
+4. **更广泛可见知识库**：在团队 Wiki、共享云空间、公开可见文档中补充检索，只采纳与目标直接相关的事实，并标注来源优先级低于前 3 类。
+
+### 记录规则
+
+如果触发联网搜或知识搜，`SPEC.md` 必须在“外部与知识来源（如触发）”或“相关上下文”中记录：
+
+- 来源类型：`web` / `lark_im` / `lark_doc` / `lark_drive` / `lark_contact` / `lark_openapi` / `local`。
+- 查询范围：关键词、URL/token、chat_id/群名、文档标题、人员或部门、时间范围。
+- 采纳事实：哪些事实进入 SPEC，哪些只是候选方案。
+- 缺口与降级：权限不足、工具不可用、无命中、结果过旧或需要用户提供链接/群名。
+
+不得把搜索结果写成用户已确认的产品意图；联网搜和知识搜只补充事实、方案和风险，凡会改变目标、范围、验收阈值、权限或自动化程度的结论仍必须进入待确认。
+
+## Unknowns Pass / 盲点扫描
+
+Unknowns Pass 是 Interview 前的只读澄清阶段，用来把“agent 可能会猜”的地方显性化。它不能替代用户确认，也不能启动实现；它只产出 `SPEC.md` 的“未知清单 / Unknowns Ledger”和后续 Interview 问题。
+
+必须按四类记录：
+
+- **Known Knowns / 已知已知**：用户明确说过、仓库事实已验证、外部/知识来源已采纳的事实。
+- **Known Unknowns / 已知未知**：用户或仓库已经暴露但尚未决策的问题，通常进入“待确认”或 Grill “需用户决策”。
+- **Unknown Knowns / 隐性已知**：用户可能“看到才知道对不对”的偏好或经验，例如视觉风格、交互手感、报告形态、命名口径、业务默认值。若会改变产品形态或验收阈值，必须通过选择题、reference 或 prototype 澄清。
+- **Unknown Unknowns / 未知未知**：agent 通过 blindspot pass 发现的盲区，例如不熟悉模块、历史方案、隐藏数据/权限/迁移风险、平台限制、模型默认实现可能不适配当前仓库。
+
+触发规则：
+
+- 每次 Interview 前都必须做一次轻量 Unknowns Pass，并在 `SPEC.md` 记录四类未知；若某类为空，写明“未发现”和依据。
+- 当任务涉及新领域/新模块、产品形态、UI/体验、验证体系、自动化策略、外部平台、跨团队上下文、或用户表达“不确定/看看/优化/参考”时，必须升级为 **Blind Spot Pass**：主动搜索代码库、历史 SPEC/GOAL、外部/知识来源或参考实现，列出 3-8 个最可能影响方向的盲点。
+- 当存在 Unknown Knowns 时，优先让用户提供 reference；如果 reference 不足且不会触碰业务代码，可以在 `.goal-specs/<feature>/prototypes/` 下建议或生成一次性低保真 artifact 草稿用于反应偏好。prototype 只能帮助澄清，不得作为业务实现或绕过确认门。
+- 如果同一目标有 3 种以上合理方案，或 agent 无法判断“好”的标准，必须先 Brainstorm / prototype / reference 对齐，再问最高影响问题。
+
+执行阶段回收：
+
+- `GOAL.md` 必须写入 `<unknowns_handling>`：执行 agent 遇到新 unknown、edge case 或计划偏离时，如何记录、何时保守裁决、何时回到 Interview / SPEC。
+- 只有不改变产品意图、范围、验收阈值、权限边界或风险接受程度的偏离，执行 agent 才能选择保守方案继续；必须在 `NOTES.md` 的 `Deviations` 或 `ATTEMPTS.md` 记录原因和证据。
+- 会改变目标、产品形态、权限、自动化程度、验收阈值或风险接受程度的未知，必须停止执行并回到 Interview / SPEC 修订。
+
 ## 不可跳过
 
-1. Interview 至少覆盖 5 个关键决策维度；除非用户已明确回答，不得少问。
+1. Interview 至少覆盖 5 个关键决策维度；除非用户已明确回答或仓库事实已收敛并记录，不得少问。
 2. 每轮只问 1 个最高影响问题；优先选择题，给 2-3 个互斥选项、推荐项和“可补充输入”。
 3. 默认值不能替代用户确认。
 4. 没有明确“确认”“确认执行”“开始 goal”“进入 /goal”等回复，不得生成最终 GOAL 或实现。
-5. 确认前只允许读上下文、提问、写 SPEC 草稿、Grill、写 GOAL 草稿；不得改目标业务代码或运行实现型长任务。
-6. 确认后进入目标执行流程：优先启动 `/goal` 或可调用的 goal tracking 工具；`create_goal` / `update_goal` / `get_goal` 属于原生 goal 能力，不能仅因没有 slash-command 形态的 `/goal` 就判定“没有原生 /goal 工具”。若当前环境既没有 slash-command `/goal`，也没有可调用的 goal tracking 工具，先探测并使用等价的目标执行能力；若仍不可用，则明确说明降级原因，并在当前 Trae 对话中按 `GOAL.md` 直接执行，不再要求用户二次确认。
+5. 确认前只允许读上下文、提问、写 SPEC 草稿、Grill、写 GOAL 草稿，以及在 `.goal-specs/<feature>/prototypes/` 写澄清 Unknown Knowns 的低保真草稿；不得改目标业务代码或运行实现型长任务。
+6. 确认后进入目标执行流程：优先启动 `/goal` 或可调用的 goal tracking 工具；`create_goal` / `update_goal` / `get_goal` 属于原生 goal 能力，不能仅因没有 slash-command 形态的 `/goal` 就判定“没有原生 /goal 工具”。若 `GOAL.md` 或用户确认中点名了具体 workflow skill（例如 `/bazinga-coding <feature>`），必须先把该 skill 作为等价执行入口启动或明确 handoff，不能跳过点名 workflow 直接手工实现；只有 slash-command `/goal`、goal tracking 工具和点名 workflow 都不可用时，才探测其它等价目标执行能力；若仍不可用，则明确说明降级原因，并在当前 Trae 对话中按 `GOAL.md` 直接执行，不再要求用户二次确认。
 7. 用户新增会改变产品形态、权限、自动化程度、验收阈值或风险边界的要求时，回到 Interview / SPEC 修订。
 8. 用户、Grill 或执行阶段明确“打回 / 退回 / 重来 / 回到 SPEC / 回到 Interview”时，必须回滚到 SPEC 或 Interview，失效旧 `GRILL.md` / `GOAL.md`，停止执行，自省后向用户询问下一步关键决策。
 
@@ -75,9 +141,21 @@ Interview 前先做 Context Scan；需求空间多解时，先用 Research / Bra
 - 若只有 1 个阻塞决策，也必须列出 2-3 个互斥选项和“其他”，不能只给推荐项。
 - 只有当“待确认/需补问”为空时，才允许请求用户回复 `确认` 进入 Grill / GOAL。
 
+## Interview 完成门
+
+Interview 不是用户回答 1 个选项就结束。每次准备把 `SPEC.md` 的“待确认”写成“无”、请求用户回复“确认”、进入 Grill 或生成 GOAL 前，必须先通过完成门：
+
+1. 在 `SPEC.md` 写入“Interview 覆盖状态”。
+2. 至少 5 个关键决策维度状态为“已确认”“仓库事实已收敛”或“不适用且不影响目标/验收/权限/风险”；只记录推荐默认值不算完成。
+3. 覆盖维度必须从以下类型中选择：目标用户、成功行为、非目标、验收命令/可观察现象、最快反馈检查、高风险改动、自动执行权限、长跑/无人值守、权限/数据/外部依赖、执行入口/agent 编排、质量门强度。
+4. “Interview 覆盖状态”中只要仍有会改变产品意图、范围、验收阈值、权限边界、自动化程度或风险接受程度的 `待确认`，就不得把“待确认”总节写成“无”。
+5. 用户回答某个选择题后，只能更新对应维度；除非完成门已满足，否则必须继续问下一个最高影响问题。
+6. 如果发现自己已过早清空“待确认”或请求总确认，必须回到 Interview：说明误判、标记旧假设失效、修订 `SPEC.md` 的“Interview 覆盖状态”和“待确认”，再问 1 个最高影响问题。
+
 ## 模式选择
 
 - **Interview**：用户只有粗需求、想写 SPEC、想把想法变成可执行目标，或当前信息不足以定义验收。
+- **Unknowns Pass**：Interview 前的只读盲点扫描；每次都触发，任务高不确定时升级为 Blind Spot Pass，输出四类未知并决定是否需要 reference/prototype/Brainstorm。
 - **Research / Brainstorm**：Interview 前的只读发散子阶段；当需求空间明显多解、用户不满意现有结果、涉及产品形态/验证体系/UI 体验/流程设计，或用户要求参考其他项目/设计时触发。
 - **SPEC**：把已明确的信息写入或更新 `SPEC.md`。
 - **Grill**：用户已有 `SPEC.md`，或要求审查、拷打、压实、挑战需求。
@@ -100,6 +178,9 @@ Interview 前先做 Context Scan；需求空间多解时，先用 Research / Bra
 ### Sub agents 允许的工作
 
 - **context-scan**：只读扫描 README、配置、测试入口、现有 `.goal-specs/`、相关源码或历史 SPEC/GOAL。
+- **blindspot-pass**：只读识别 Known Knowns / Known Unknowns / Unknown Knowns / Unknown Unknowns，输出会影响 SPEC 的盲点、reference/prototype 需求和必须问用户的问题。
+- **web-research**：只读联网搜外部 SDK/API/标准/竞品/公开资料，输出来源 URL、访问时间、采纳事实、过期风险和需用户决策。
+- **knowledge-search**：只读检索飞书消息、飞书文档/云空间、通讯录或组织架构线索，按“用户个人可见消息与文档 -> 需求群 / 项目群 -> 组织架构 / owner -> 更广泛知识库”的优先级输出命中、缺口和风险。
 - **research-brainstorm**：只读发散方案空间，列出设计维度、候选方案、推荐项、取舍和必须问用户的决策。
 - **grill-critic**：只读挑战 `SPEC.md` 的多义解释、弱验收、范围膨胀、风险边界和可观测性缺口。
 - **goal-verifier**：只读检查 `GOAL.md` 是否可执行、可观测、可验证，是否保留了确认门和降级策略。
@@ -114,7 +195,7 @@ Interview 前先做 Context Scan；需求空间多解时，先用 Research / Bra
 ### 使用与记录规则
 
 - 启用 sub agents 前，main agent 必须给每个 sub agent 一个有边界的只读任务、输入路径、预期输出和停止条件。
-- sub agent 输出必须被归类为：仓库事实、候选方案、需用户决策、非阻塞执行决策、残余风险。
+- sub agent 输出必须被归类为：仓库事实、外部/知识来源事实、候选方案、需用户决策、非阻塞执行决策、权限或能力缺口、残余风险。
 - 若启用了 sub agents，`SPEC.md` 的“调研脑暴摘要（如触发）”或“Agent 协作计划”必须记录使用了哪些 lanes、各自产出和哪些问题仍由 main agent 裁决。
 - 若 `GOAL.md` 允许执行阶段继续使用 sub agents，必须在 `<workflow>` 或 `<agent_orchestration>` 中写清 owner、并行 lanes、禁止事项、状态文件更新时机和回收/整合方式。
 - 即使使用 sub agents，最终回复仍必须由 main agent 负责，并遵守“选择题输出契约”。
@@ -131,23 +212,27 @@ Interview 前先做 Context Scan；需求空间多解时，先用 Research / Bra
 
 ## Interview
 
-若目标仓库可访问，先读 `README`、关键配置、已有 `SPEC.md`/`GOAL.md`、相关源码或测试入口。
+若目标仓库可访问，先读 `README`、关键配置、已有 `SPEC.md`/`GOAL.md`、相关源码或测试入口；再按 Context Scan 默认开启规则判定并执行联网搜或知识搜。搜索结果只能作为事实和方案输入，不能替代用户确认。
+
+正式提问前必须完成 Unknowns Pass：把用户原话、仓库事实、外部/知识来源、agent guidance 和当前会话能力归类为四类未知。对 Unknown Knowns 和 Unknown Unknowns，先判断是否需要 reference、prototype、Blind Spot Pass 或 Brainstorm；若需要，完成只读发散后再问用户。
 
 在正式提问前，判断是否需要 Research / Brainstorm。满足以下任一条件时必须触发：
 
 - 用户对现有结果不满意，要求“优化整体流程/体验/验证体系”。
 - 需求涉及产品形态、验证体系、UI/控制台体验、流程设计、自动化策略或报告形态。
 - 用户要求参考其他项目、历史 commit、竞品、已有设计或外部方案。
+- 用户要求或上下文明示参考飞书消息、飞书文档、需求群、owner、组织架构、公开网络资料或最新平台规则。
 - 同一目标存在 3 种以上合理方案，过早收敛会影响 SPEC 质量。
+- Unknowns Pass 暴露 Unknown Knowns 或 Unknown Unknowns，且这些未知会影响产品形态、验收阈值、权限边界、自动化程度或风险接受程度。
 
 Research / Brainstorm 只允许读上下文和参考资料，不实现、不写 GOAL、不运行实现型长任务。产出应短而有用：
 
 - 列出 3-5 个会影响 SPEC 的设计维度。
 - 每个维度给 2-3 个可行方案、推荐项和主要取舍。
 - 标出哪些是必须问用户的产品/验收/风险决策，哪些是执行阶段可裁决的细节。
-- 若写入 `SPEC.md`，放入“调研脑暴摘要（如触发）”；若不触发，在 SPEC 中可写“未触发，原因是需求空间已收敛”。
+- 若写入 `SPEC.md`，放入“调研脑暴摘要（如触发）”和“外部与知识来源（如触发）”；若不触发，在 SPEC 中可写“未触发，原因是需求空间已收敛”。
 
-完成只读发散后再进入 Interview：内部列出 5-8 个高影响维度，每轮只问 1 个最高影响问题。Interview 问题必须基于调研脑暴后的方案空间，而不是只复述用户原始表述。
+完成只读发散后再进入 Interview：内部列出 5-8 个高影响维度，并把状态写入 `SPEC.md` 的“Interview 覆盖状态”；每轮只问 1 个最高影响问题。Interview 问题必须基于调研脑暴后的方案空间，而不是只复述用户原始表述。
 
 关键名词歧义检查：对用户给出的关键名词、入口名、产物名、展示形态、验证口径或流程标签，如果存在 2 种以上合理产品形态或验收解释，即使 agent 有推荐默认值，也必须在 `SPEC.md` 的“待确认”或 `GRILL.md` 的“需用户决策”中显式确认，不能归类为“非阻塞执行决策”。常见触发词包括但不限于“Debug入口”“组件复用”“命中注册组件”“展示样式效果”“跑起来”“可观察”“自动化”“验证通过”“复用列表”。只有当用户已明确限定范围，或不同解释不会改变产品形态、验收阈值、权限边界、自动化程度和风险接受程度时，才可降级为执行阶段裁决。
 
@@ -159,10 +244,13 @@ Research / Brainstorm 只允许读上下文和参考资料，不实现、不写 
 
 生成或更新 `SPEC.md` 前读取 `references/spec_template.md`。SPEC 面向需求和执行约束，不写成实现流水账。
 
-`SPEC.md` 至少包含：目标/非目标、可观察结果、相关系统/文件/接口、约束/风险/反模式、可验证 `done_when`、带阈值和停止条件的 `scorecard`、快速和最终检查、工作记忆与可观测状态。
+`SPEC.md` 至少包含：目标/非目标、可观察结果、相关系统/文件/接口、外部与知识来源缺口（如触发）、约束/风险/反模式、可验证 `done_when`、带阈值和停止条件的 `scorecard`、快速和最终检查、工作记忆与可观测状态。
+同时必须包含“执行环境与上层指令”：列出已读取的 agent guidance、runtime-only workflow 可用性、提交/验证协议、禁止事项、以及和 `spec-goal` 确认门的冲突裁决。
+同时必须包含“未知清单 / Unknowns Ledger”：列出四类未知、哪些已收敛、哪些进入待确认、哪些交给执行阶段保守裁决、哪些需要 reference/prototype 或执行中回收。
 
 未知项写成 `待确认`，下一轮只围绕阻塞缺口提问。生成或更新后必须停止，请求用户确认，并写明：
 
+- 写入或更新“Interview 覆盖状态”；若完成门不满足，不得请求总确认。
 - 若“待确认”为空：“请回复 `确认` 才会进入 Grill / GOAL；未确认前不会实现。”
 - 若“待确认”非空：不得请求总确认，必须按“选择题输出契约”让用户先选择最高影响的 1 个阻塞决策。
 - 当前采用了哪些推荐默认值。
@@ -180,7 +268,7 @@ python3 scripts/spec_goal_lint.py --spec .goal-specs/<feature>/SPEC.md
 
 Grill 是严苛审查，不是润色。对用户已确认的 `SPEC.md`，读取 `references/grill_rubric.md` 并检查：
 
-是否存在多义解释、不可验证验收、范围过大、非目标缺失、反馈太慢、进度不可观测，或隐藏安全/数据/迁移/权限/依赖风险。
+是否存在多义解释、不可验证验收、范围过大、非目标缺失、反馈太慢、进度不可观测，外部/知识来源缺失或过期，或隐藏安全/数据/迁移/权限/依赖风险。
 
 Grill 输出必须给出一个判定：
 
@@ -206,10 +294,15 @@ Grill 必须单独检查关键名词是否被过早收敛：如果 `SPEC.md` 中
 只有 Grill 判定“通过”且用户明确确认后，才生成 `.goal-specs/<feature>/GOAL.md`。读取 `references/goal_template.md`。
 
 写入 `GOAL.md` 前必须拒绝弱 SPEC：`done_when` 不可验证、`scorecard` 缺阈值/回归/停止条件、`feedback_loop` 缺快速/最终检查、没有 scope/non-goals，或缺少执行 agent 起步上下文。
+如果 `SPEC.md` 没有记录“执行环境与上层指令”，或 runtime-only workflow 被写成无条件可用，也必须拒绝生成 GOAL，先回到 SPEC 修订。
+如果 `SPEC.md` 没有记录“未知清单 / Unknowns Ledger”，或 Unknown Knowns / Unknown Unknowns 被直接写成默认实现，也必须拒绝生成 GOAL，先回到 Interview / SPEC 修订。
 
 `GOAL.md` 必须让长跑过程可观测，至少包含：
 
 - 当前目标和第一批要读的上下文
+- 执行环境与上层指令：AGENTS/agent guidance、runtime-only workflow 可用性、提交协议、验证门、禁止事项和冲突裁决
+- Unknowns handling：四类未知、执行中发现新未知/偏离计划时的记录位置、保守裁决边界和回到 SPEC 的条件
+- 如果 SPEC 依赖联网搜或知识搜，执行前要刷新对应来源并记录查询范围、命中、缺口和过期风险
 - 约束、非目标和风险边界
 - 评分方式和停止条件
 - 可执行验收标准
@@ -218,7 +311,7 @@ Grill 必须单独检查关键名词是否被过早收敛：如果 `SPEC.md` 中
 - Goal Handoff：用户确认执行后如何启动 `/goal`、探测等价能力、降级为 Trae 当前 agent 执行，以及是否允许指派其他 agent
 - Agent 编排策略：执行阶段启用哪些 sub agent lanes；若不启用，必须写明原因
 - 工作记忆文件，例如 `PLAN.md`、`ATTEMPTS.md`、`NOTES.md`，或说明为什么不需要
-- 输出契约和最终回复格式
+- 输出契约和最终回复格式；高不确定或高风险任务要包含 explainer / quiz / review checklist 中至少一种理解确认方式
 
 生成 `.goal-specs/<feature>/GOAL.md` 时读取 `references/observability_state.md`，把适合该任务的状态文件、字段和更新时机写入 `<working_memory>` 与 `<output_contract>`，并把 Goal Handoff 降级步骤写入 `<goal_handoff>`。这只是执行合约，不代表 `spec-goal` 自己开始实现。
 
@@ -234,7 +327,7 @@ python3 scripts/spec_goal_lint.py --goal .goal-specs/<feature>/GOAL.md
 
 - 如果用户没有明确确认执行，只交付 `GOAL.md` / `/goal` prompt 草稿并停止。
 - 如果用户回复“执行”“开始执行”“确认执行”等执行意图，必须进入 Goal Handoff。
-- Goal Handoff 优先启动 `/goal` 目标模式或 goal 工具。判定时必须先检查当前可用工具列表：`create_goal` / `update_goal` / `get_goal` 这类 goal tracking 工具属于原生 goal 能力；不能仅因为没有 slash-command 形态的 `/goal` 就声称“当前会话没有原生 /goal 工具”。若当前环境既没有 slash-command `/goal`，也没有可调用的 goal tracking 工具，再探测并使用等价的目标执行能力；若仍不可用，则明确说明降级原因，并在当前对话中按 `GOAL.md` 直接执行。
+- Goal Handoff 优先启动 `/goal` 目标模式或 goal 工具。判定时必须先检查当前可用工具列表：`create_goal` / `update_goal` / `get_goal` 这类 goal tracking 工具属于原生 goal 能力；不能仅因为没有 slash-command 形态的 `/goal` 就声称“当前会话没有原生 /goal 工具”。若 `GOAL.md` 或用户确认中点名了具体 workflow skill（例如 `/bazinga-coding <feature>`），该 workflow skill 是必须优先尝试的等价执行入口。只有在确认无法调用点名 workflow 后，才允许降级为当前 agent 执行，并且必须先说明降级原因；若当前环境既没有 slash-command `/goal`，也没有可调用的 goal tracking 工具，且点名 workflow skill 也不可用，再探测并使用等价的目标执行能力；若仍不可用，则在当前对话中按 `GOAL.md` 直接执行。
 - 降级执行时不再要求用户再次确认；必须重新读取 `.goal-specs/<feature>/GOAL.md`，检查是否仍有 unresolved user decisions，初始化或更新 `.goal-specs/<feature>/PLAN.md`、`.goal-specs/<feature>/ATTEMPTS.md`、`.goal-specs/<feature>/NOTES.md`，再按 `<workflow>` 分阶段执行。
 - 若 `GOAL.md` 的 `<agent_orchestration>` 允许，降级执行也可以指派其他 agent；否则由当前 Trae agent 顺序执行。
 - 不得跳过 Goal Handoff 探测而直接手动实现；不得把“需要用户决策”的新分歧伪装成降级执行细节。
