@@ -18,6 +18,7 @@
 - 阶段清单及状态：`pending` / `in_progress` / `blocked` / `done`
 - 当前正在处理的阶段
 - Agent lanes（如启用）：lane 名称、owner、状态、只读/可写边界、回收目标
+- Unknowns gates：当前阶段要收敛的 Known Unknowns / Unknown Knowns / Unknown Unknowns，以及进入下一阶段前的处理方式
 - 下一步
 - 验证门：进入下一阶段前必须通过的检查
 - 最近一次更新时间
@@ -41,6 +42,7 @@
 - 修改过的文件或命令
 - 验证命令和结果
 - 失败证据或通过证据
+- Unknowns Update / Deviations：是否发现新 unknown、edge case 或计划偏离；保守裁决依据或回到 SPEC 的原因
 - 后续决定：继续、回退、换方案、升级风险
 
 更新时机：
@@ -58,14 +60,21 @@
 - 已确认事实
 - 重要约束
 - 用户决策
+- Unknowns Ledger：Known Knowns、Known Unknowns、Unknown Knowns、Unknown Unknowns 的当前状态
+- Deviations：执行中偏离 SPEC/PLAN 的原因、证据、保守裁决和是否需要回到 Interview / SPEC
+- 执行环境与上层指令：AGENTS.md / agent guidance / runtime overlay 来源、runtime-only workflow 可用性、提交协议、验证门、禁止事项和冲突裁决
+- 联网搜与知识搜来源：来源类型、URL/token、chat_id/群名、关键词、时间范围、刷新时间、采纳事实
 - Agent 协作决策：启用/未启用原因、sub agent lanes、禁止事项、结果回收方式
 - 外部依赖或权限状态
+- 权限、网络或工具缺口：不可访问来源、降级方式、是否需要用户提供链接/群名/时间范围
 - 残余风险
 
 更新时机：
 
 - 用户新增或修改需求后
 - 发现隐藏约束后
+- 发现新 unknown、edge case、计划偏离或用户隐性偏好需要澄清时
+- 联网搜或知识搜命中、失效、权限失败或需要刷新时
 - 需要交接给后续 agent 前
 
 ## 最终汇报证据
