@@ -8,7 +8,7 @@
 </goal>
 
 <context>
-[执行 agent 第一轮必须读取的文件、目录、系统、测试入口；如果未知，给出 rg/rg --files 等发现命令。若 SPEC 采纳了联网搜或知识搜事实，列出必须刷新或复核的来源：web URL、飞书消息 chat_id/关键词/时间范围、飞书文档 URL/token、Drive 搜索词、owner/组织架构查询。]
+[执行 agent 第一轮必须读取的文件、目录、系统、测试入口；如果未知，给出 rg/rg --files 等发现命令。若 SPEC 采纳了联网搜事实，列出必须刷新或复核的 web URL、查询词、站点范围和时间范围；同时列出 GitHub 查询词、候选仓库 URL、比较时使用的 tag/commit/release 或访问时间。]
 </context>
 
 <runtime_contract>
@@ -36,7 +36,7 @@
 </feedback_loop>
 
 <workflow>
-[阶段化执行顺序：探索、必要的联网/知识来源刷新、确认计划、实现、快速验证、修正、最终验证。标出可并行读取和验证门。]
+[阶段化执行顺序：探索、必要的联网来源与 GitHub 开源项目对比刷新、确认计划、实现、快速验证、修正、最终验证。标出可并行读取和验证门。]
 </workflow>
 
 <goal_handoff>
@@ -48,7 +48,7 @@
 </agent_orchestration>
 
 <working_memory>
-[长任务需要维护的状态文件，例如 `.goal-specs/<feature>/PLAN.md`、`.goal-specs/<feature>/ATTEMPTS.md`、`.goal-specs/<feature>/NOTES.md`；写明每个文件的用途、必须字段和更新时机。若执行依赖联网搜或知识搜，NOTES.md 必须记录来源、查询范围、刷新时间、命中摘要、权限缺口和过期风险。若执行中发现新 unknown 或偏离计划，NOTES.md 必须记录 Unknowns Update / Deviations；ATTEMPTS.md 必须记录保守裁决或回到 SPEC 的证据。短任务可说明不需要及原因。参考 references/observability_state.md。]
+[长任务需要维护的状态文件，例如 `.goal-specs/<feature>/PLAN.md`、`.goal-specs/<feature>/ATTEMPTS.md`、`.goal-specs/<feature>/NOTES.md`；写明每个文件的用途、必须字段和更新时机。若执行依赖联网搜，NOTES.md 必须记录来源 URL、查询范围、刷新时间、命中摘要、网络或工具缺口和过期风险；GitHub 对比还要记录查询词、仓库 URL、ref/访问时间、比较维度与采纳/不采纳理由。若执行中发现新 unknown 或偏离计划，NOTES.md 必须记录 Unknowns Update / Deviations；ATTEMPTS.md 必须记录保守裁决或回到 SPEC 的证据。短任务可说明不需要及原因。参考 references/observability_state.md。]
 </working_memory>
 
 <verification_loop>
@@ -56,7 +56,7 @@
 </verification_loop>
 
 <execution_rules>
-[稳定执行规则：先读上下文、保护用户改动、优先 rg、使用 patch 工具、先跑 focused tests 再跑 broad tests、不扩大范围、不掩盖失败。若上下文依赖联网搜或飞书知识搜，执行前刷新来源；若权限或网络不可用，记录缺口并只在 SPEC 允许的范围内降级。]
+[稳定执行规则：先读上下文、保护用户改动、优先 rg、使用 patch 工具、先跑 focused tests 再跑 broad tests、不扩大范围、不掩盖失败。若上下文依赖联网搜，执行前刷新来源和 GitHub 仓库状态；若网络或工具不可用，记录缺口并只在 SPEC 允许的范围内降级。]
 </execution_rules>
 
 <output_contract>
@@ -67,7 +67,7 @@
 ## 编译规则
 
 - `SPEC.md` 的目标映射到 `<goal>`。
-- 相关文件、模块、发现命令、联网搜和知识搜来源映射到 `<context>`。
+- 相关文件、模块、发现命令、联网搜来源和 GitHub 开源项目对比映射到 `<context>`。
 - `SPEC.md` 的“执行环境与上层指令”映射到必填 `<runtime_contract>`。
 - `SPEC.md` 的“未知清单 / Unknowns Ledger”映射到必填 `<unknowns_handling>`。
 - 非目标、约束、风险和反模式映射到 `<constraints>`。
@@ -86,7 +86,7 @@
 
 - 开始前检查 git status，理解并保护无关用户改动。
 - 先读 `.goal-specs/<feature>/SPEC.md`、`.goal-specs/<feature>/GOAL.md` 中列出的上下文，再实现。
-- 如果 SPEC/GOAL 采纳了联网搜或飞书知识搜事实，执行前按记录的关键词、URL/token、chat_id/群名、时间范围或 owner 重新验证；验证失败时记录缺口，不得凭记忆继续扩展结论。
+- 如果 SPEC/GOAL 采纳了联网搜事实，执行前按记录的查询词、URL、站点范围和时间范围重新验证；GitHub 仓库还要复核 ref/release、维护状态和许可证。验证失败时记录缺口，不得凭记忆继续扩展结论。
 - 如果执行中发现新 unknown、edge case 或计划偏离，先按 `<unknowns_handling>` 判断：不改变用户意图和验收边界时保守裁决并记录；改变边界时停止并回到 Interview / SPEC。
 - 搜索优先使用 `rg`。
 - 手工编辑优先使用运行时 patch 工具。

@@ -63,10 +63,11 @@
 - Unknowns Ledger：Known Knowns、Known Unknowns、Unknown Knowns、Unknown Unknowns 的当前状态
 - Deviations：执行中偏离 SPEC/PLAN 的原因、证据、保守裁决和是否需要回到 Interview / SPEC
 - 执行环境与上层指令：AGENTS.md / agent guidance / runtime overlay 来源、runtime-only workflow 可用性、提交协议、验证门、禁止事项和冲突裁决
-- 联网搜与知识搜来源：来源类型、URL/token、chat_id/群名、关键词、时间范围、刷新时间、采纳事实
+- 联网搜来源：URL、查询词、站点范围、时间范围、刷新时间、采纳事实
+- GitHub 开源项目对比：GitHub 查询词、候选仓库 URL、ref/release 或访问时间、问题匹配度、核心方案/可复用思路、维护状态、许可证、采纳或不采纳理由；不足 2 个可用仓库时记录筛选过程和缺口
 - Agent 协作决策：启用/未启用原因、sub agent lanes、禁止事项、结果回收方式
 - 外部依赖或权限状态
-- 权限、网络或工具缺口：不可访问来源、降级方式、是否需要用户提供链接/群名/时间范围
+- 网络或工具缺口：不可访问来源、降级方式、是否需要用户提供公开链接或时间范围
 - 残余风险
 
 更新时机：
@@ -74,7 +75,8 @@
 - 用户新增或修改需求后
 - 发现隐藏约束后
 - 发现新 unknown、edge case、计划偏离或用户隐性偏好需要澄清时
-- 联网搜或知识搜命中、失效、权限失败或需要刷新时
+- 联网搜命中、失效、网络失败或需要刷新时
+- GitHub 候选仓库的 ref/release、维护状态、许可证或对比结论发生变化时
 - 需要交接给后续 agent 前
 
 ## 最终汇报证据
