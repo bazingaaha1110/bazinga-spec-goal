@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lint SPEC.md and GOAL.md artifacts for the spec-goal skill."""
+"""Lint SPEC.md and GOAL.md artifacts for the bazinga-spec-goal skill."""
 
 from __future__ import annotations
 
@@ -356,7 +356,7 @@ def lint_goal(path: Path) -> list[Finding]:
 
 def print_findings(findings: list[Finding]) -> None:
     if not findings:
-        print("PASS spec-goal lint")
+        print("PASS bazinga-spec-goal lint")
         return
 
     for finding in findings:
@@ -368,7 +368,7 @@ def print_findings(findings: list[Finding]) -> None:
 
 
 def main(argv: list[str]) -> int:
-    parser = argparse.ArgumentParser(description="Lint spec-goal SPEC.md and GOAL.md artifacts.")
+    parser = argparse.ArgumentParser(description="Lint bazinga-spec-goal SPEC.md and GOAL.md artifacts.")
     parser.add_argument("--spec", type=Path, help="Path to SPEC.md")
     parser.add_argument("--goal", type=Path, help="Path to GOAL.md")
     parser.add_argument("--warnings-as-errors", action="store_true", help="Exit non-zero when warnings exist.")
