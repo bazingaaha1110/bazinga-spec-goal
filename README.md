@@ -4,8 +4,15 @@
 
 ## 核心工作流
 
-```text
-Context Scan -> Unknowns Pass -> Research/Brainstorm -> Interview -> SPEC(确认) -> Grill(确认) -> GOAL -> Handoff
+```mermaid
+flowchart LR
+    A["模糊需求"] --> B["Context Scan / Unknowns"]
+    B --> C["Interview"]
+    C --> D["SPEC.md"]
+    D -->|"确认"| E["Grill 审查"]
+    E -->|"补问 / 打回"| C
+    E -->|"通过 & 确认"| F["GOAL.md"]
+    F --> G["Goal Handoff"]
 ```
 
 1. **Context Scan（只读上下文扫描）**：优先读取本地仓库事实与上层指令（`AGENTS.md` / `CLAUDE.md` / runtime 能力）；联网搜默认按需触发，触发时必须包含 GitHub 开源项目横向对比。
@@ -22,6 +29,16 @@ Context Scan -> Unknowns Pass -> Research/Brainstorm -> Interview -> SPEC(确认
 - **单问题选择题契约**：存在阻塞决策时，每轮只询问 1 个最高优先级问题，提供 2-3 个互斥选项、推荐项及“其他”补充入口，避免复合提问。
 - **Main Agent / Sub Agents 协作**：Main agent 始终作为唯一流程 owner 守住确认门；可按需启用只读 sub agents（`context-scan`、`blindspot-pass`、`web-research`、`research-brainstorm`、`grill-critic`、`goal-verifier`）提升调研与审查质量。
 - **可观测的工作记忆**：所有产物收敛在目标仓库的 `.goal-specs/<feature>/` 目录，支持长跑任务的进度追踪与中断恢复。
+
+## 架构概览
+
+```mermaid
+flowchart LR
+    User(["用户"]) <-->|"选择题 / 确认门"| Main["Main Agent（唯一 Owner）"]
+    Main -.->|"按需只读"| Sub["Sub Agents（调研 / 审查）"]
+    Main -->|"写入 & Lint"| SpecDir[".goal-specs/ 产物与工作记忆"]
+    SpecDir -->|"确认后交接"| Exec["/goal 或降级执行"]
+```
 
 ## 安装与使用
 
