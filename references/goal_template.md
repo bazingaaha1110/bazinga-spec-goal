@@ -12,7 +12,7 @@
 </context>
 
 <runtime_contract>
-[执行 agent 必须遵守的上层指令和当前会话能力：已读取的 AGENTS.md / agent guidance / runtime overlay，原生 goal tool、sub agent、runtime-only workflow 的可用性，提交信息协议，验证与完成门，禁止新增依赖/破坏性操作/高权限长跑等边界。若外部参考链接不可访问，记录 URL、访问时间、失败形态和缺口。若上层 autonomy 指令与 bazinga-spec-goal 确认门冲突，写明确认门优先。]
+[执行 agent 必须遵守的上层指令和当前会话能力：已读取的 AGENTS.md / agent guidance / runtime overlay，原生 goal tool、sub agent、runtime-only workflow 的可用性，提交信息协议，验证与完成门，禁止新增依赖/破坏性操作/高权限长跑等边界。若外部参考链接不可访问，记录 URL、访问时间、失败形态和缺口。若上层 autonomy 指令与 spec-goal 确认门冲突，写明确认门优先。]
 </runtime_contract>
 
 <unknowns_handling>

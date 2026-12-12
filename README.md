@@ -1,4 +1,4 @@
-# Bazinga Spec Goal (`bazinga-spec-goal`)
+# Spec Goal (`spec-goal`)
 
 将模糊的想法和需求澄清为可验证的 `SPEC.md`，经严苛的 `Grill` 审查后编译为可观测、可执行的 `GOAL.md` / `/goal` 执行合约，让智能体在长跑任务中更可靠、可控地交付。
 
@@ -47,12 +47,12 @@ flowchart LR
 将本仓库克隆到你的 Codex / Agent skills 目录：
 
 ```bash
-git clone https://github.com/bazingaaha1110/bazinga-spec-goal.git ~/.codex/skills/bazinga-spec-goal
+git clone https://github.com/bazingaaha1110/spec-goal.git ~/.codex/skills/spec-goal
 ```
 
 ### 使用方式
 
-在对话中触发 `bazinga-spec-goal`，例如：
+在对话中触发 `spec-goal`，例如：
 
 - 把一个模糊想法澄清成可执行 SPEC 与 `/goal` 合约
 - 对已有 `SPEC.md` 做 Grill 审查，暴露盲点和弱验收标准
@@ -60,7 +60,7 @@ git clone https://github.com/bazingaaha1110/bazinga-spec-goal.git ~/.codex/skill
 
 ## 产物目录规范
 
-所有由 `bazinga-spec-goal` 生成或维护的文件默认收敛在目标仓库的 `.goal-specs/<feature>/` 目录下：
+所有由 `spec-goal` 生成或维护的文件默认收敛在目标仓库的 `.goal-specs/<feature>/` 目录下：
 
 ```text
 .goal-specs/<feature>/

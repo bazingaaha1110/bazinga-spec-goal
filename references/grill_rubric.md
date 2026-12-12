@@ -105,7 +105,7 @@ Grill 的目标是发现 `SPEC.md` 中会导致 `/goal` 长跑失败的模糊、
 - `SPEC.md` 是否包含“执行环境与上层指令”？
 - 是否把提交信息协议、分支/MR 约束、禁止新增依赖、破坏性操作审批、高权限长跑限制等写入约束或执行规则？
 - 是否把 lint/typecheck/test/static analysis、最终报告字段和未验证风险披露写成可执行完成门？
-- 若上层 autonomy 指令要求“直接执行”，是否仍保留 `bazinga-spec-goal` 的 SPEC/Grill/GOAL 用户确认门？
+- 若上层 autonomy 指令要求“直接执行”，是否仍保留 `spec-goal` 的 SPEC/Grill/GOAL 用户确认门？
 - 若上层 runtime 指令提到 `$team`、`$ralph`、`$autopilot`、OMX 等能力，是否记录当前会话是否真的具备这些 runtime，并提供 App-safe / Trae 降级路径？
 
 ### 13. 执行中未知是否可回收
@@ -157,7 +157,7 @@ Grill 的目标是发现 `SPEC.md` 中会导致 `/goal` 长跑失败的模糊、
 - agent guidance：[已读取/未发现/权限缺口；路径或来源]
 - runtime 能力：[原生 goal tool、sub agent、runtime-only workflow 的可用性和降级路径]
 - 提交/验证协议：[是否已映射进 SPEC 和后续 GOAL]
-- 冲突裁决：[是否存在上层指令与 bazinga-spec-goal 确认门冲突；如何处理]
+- 冲突裁决：[是否存在上层指令与 spec-goal 确认门冲突；如何处理]
 
 ## 未知审查
 

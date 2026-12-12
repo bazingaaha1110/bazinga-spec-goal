@@ -1,9 +1,9 @@
 ---
-name: bazinga-spec-goal
+name: spec-goal
 description: "将模糊想法和需求澄清为可验证 SPEC，并经 Grill 审查生成可观测、可执行的 GOAL 或 /goal prompt；适用于 /goal 明确意图、前置规划、验收标准与反馈循环设计，使智能体能够更可靠地工作。"
 ---
 
-# Bazinga Spec Goal
+# Spec Goal
 
 将模糊想法和需求锻造成可执行 `/goal` 合约：
 
@@ -15,7 +15,7 @@ Interview 前先做 Context Scan 和 Unknowns Pass：本地仓库事实优先；
 
 ## 工作目录约定
 
-所有由 `bazinga-spec-goal` 生成或维护的文件默认必须收敛到目标仓库的 `.goal-specs/<feature>/` 目录下，除非用户显式指定其它路径。
+所有由 `spec-goal` 生成或维护的文件默认必须收敛到目标仓库的 `.goal-specs/<feature>/` 目录下，除非用户显式指定其它路径。
 
 默认产物路径：
 
@@ -44,7 +44,7 @@ Context Scan 是 Interview 前的只读阶段，用于减少无效提问；它�
 
 - **读取范围**：目标仓库根目录或上级目录中的 `AGENTS.md`、`CLAUDE.md`、`.codex` / `.agents` / `.omx` 中可见的只读说明、用户消息内粘贴的 agent guidance、以及当前会话可用的 goal/sub-agent/tool 能力。找不到时必须记录“未发现”或权限缺口。
 - **提取内容**：模式/技能触发规则、确认门、可用与 runtime-only workflow、sub agent 使用边界、验证顺序、提交信息协议、禁止新增依赖/破坏性操作/高权限长跑等约束。
-- **冲突处理**：仓库级 autonomy 或 runtime 指令不能覆盖 `bazinga-spec-goal` 的用户确认门。若上层指令与 `bazinga-spec-goal` 冲突，按系统/用户/skill 优先级裁决并记录；若裁决会改变目标、权限、验收或风险接受程度，回到 Interview 让用户选择。
+- **冲突处理**：仓库级 autonomy 或 runtime 指令不能覆盖 `spec-goal` 的用户确认门。若上层指令与 `spec-goal` 冲突，按系统/用户/skill 优先级裁决并记录；若裁决会改变目标、权限、验收或风险接受程度，回到 Interview 让用户选择。
 - **Runtime-only 能力**：例如 OMX `$team`、`$ralph`、`$autopilot` 等，只有在当前会话确实具备对应 runtime 时，才能写成 GOAL Handoff 的主入口；否则只能写成“可选/不可用”，并优先使用原生 goal tool、可用 sub agent 或当前 agent 降级执行。
 - **记录位置**：`SPEC.md` 必须写入“执行环境与上层指令”，`GOAL.md` 必须写入 `<runtime_contract>`。若外部参考链接（例如 X article）不可访问，只记录 URL、访问时间、失败形态和缺口，不得推断正文观点。
 
@@ -158,7 +158,7 @@ Interview 不是用户回答 1 个选项就结束。每次准备把 `SPEC.md` �
 
 ## Main Agent / Sub Agents 协作
 
-`bazinga-spec-goal` 可以使用 main agent / sub agents 提升调研、审查和验证质量，但不得削弱确认门。默认由 main agent 单独完成；只有当任务存在可并行、只读、可验收的子问题时，才启用 sub agents。
+`spec-goal` 可以使用 main agent / sub agents 提升调研、审查和验证质量，但不得削弱确认门。默认由 main agent 单独完成；只有当任务存在可并行、只读、可验收的子问题时，才启用 sub agents。
 
 ### Main agent 职责
 
@@ -237,7 +237,7 @@ Research / Brainstorm 只允许读上下文和参考资料，不实现、不写 
 生成或更新 `SPEC.md` 前读取 `references/spec_template.md`。SPEC 面向需求和执行约束，不写成实现流水账。
 
 `SPEC.md` 至少包含：目标/非目标、可观察结果、相关系统/文件/接口、联网来源与 GitHub 开源项目对比（如触发）、约束/风险/反模式、可验证 `done_when`、带阈值和停止条件的 `scorecard`、快速和最终检查、工作记忆与可观测状态。
-同时必须包含“执行环境与上层指令”：列出已读取的 agent guidance、runtime-only workflow 可用性、提交/验证协议、禁止事项、以及和 `bazinga-spec-goal` 确认门的冲突裁决。
+同时必须包含“执行环境与上层指令”：列出已读取的 agent guidance、runtime-only workflow 可用性、提交/验证协议、禁止事项、以及和 `spec-goal` 确认门的冲突裁决。
 同时必须包含“未知清单 / Unknowns Ledger”：列出四类未知、哪些已收敛、哪些进入待确认、哪些交给执行阶段保守裁决、哪些需要 reference/prototype 或执行中回收。
 
 未知项写成 `待确认`，下一轮只围绕阻塞缺口提问。生成或更新后必须停止，请求用户确认，并写明：
@@ -305,7 +305,7 @@ Grill 必须单独检查关键名词是否被过早收敛：如果 `SPEC.md` 中
 - 工作记忆文件，例如 `PLAN.md`、`ATTEMPTS.md`、`NOTES.md`，或说明为什么不需要
 - 输出契约和最终回复格式；高不确定或高风险任务要包含 explainer / quiz / review checklist 中至少一种理解确认方式
 
-生成 `.goal-specs/<feature>/GOAL.md` 时读取 `references/observability_state.md`，把适合该任务的状态文件、字段和更新时机写入 `<working_memory>` 与 `<output_contract>`，并把 Goal Handoff 降级步骤写入 `<goal_handoff>`。这只是执行合约，不代表 `bazinga-spec-goal` 自己开始实现。
+生成 `.goal-specs/<feature>/GOAL.md` 时读取 `references/observability_state.md`，把适合该任务的状态文件、字段和更新时机写入 `<working_memory>` 与 `<output_contract>`，并把 Goal Handoff 降级步骤写入 `<goal_handoff>`。这只是执行合约，不代表 `spec-goal` 自己开始实现。
 
 写入文件后运行 lint：
 

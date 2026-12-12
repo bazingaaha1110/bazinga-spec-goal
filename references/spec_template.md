@@ -85,7 +85,7 @@
 - 提交与变更协议：[commit message trailer、MR 目标、分支前缀、禁止混入本地状态等；不涉及则写不适用]
 - 验证与完成门：[必须运行的 lint/typecheck/test/static analysis、最终报告要求、未验证项披露规则]
 - 禁止事项与权限边界：[不得新增依赖、不得破坏性操作、不得高权限长跑、不得越过确认门等]
-- 冲突裁决：[上层 autonomy/runtime 指令和 bazinga-spec-goal 确认门或当前会话能力冲突时如何处理；无冲突则写无]
+- 冲突裁决：[上层 autonomy/runtime 指令和 spec-goal 确认门或当前会话能力冲突时如何处理；无冲突则写无]
 
 ## 约束与风险边界
 
